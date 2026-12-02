@@ -75,7 +75,7 @@ public class Actualizador {
                 final int nuevo = codigo;
                 final String url = apk;
                 final String nombre = rel.optString("name", tag);
-                final String notas = rel.optString("body", "").trim();
+                final String notas = rel.optString("body", "").replaceAll("(?m)^(Co-Authored-By|Claude-Session|Signed-off-by):.*$", "").trim();
                 h.post(() -> {
                     ocupado = false;
                     if (url != null && nuevo > versionActual()) ofrecer(nombre, notas, url);

@@ -33,11 +33,14 @@ jobs:
           echo "name=2.$((6 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
           cp app/build/outputs/apk/release/app-release.apk "MF-v2.$((6 + GITHUB_RUN_NUMBER)).apk"
 
+      - name: Notas del cambio (sin líneas técnicas)
+        run: git log -1 --format=%B | grep -v -E '^(Co-Authored-By|Claude-Session|Signed-off-by):' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' > notas.txt
+
       - name: Publicar release (la app lo detecta y se actualiza sola)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: c${{ steps.v.outputs.code }}
           name: MF v${{ steps.v.outputs.name }}
-          body: ${{ github.event.head_commit.message }}
+          body_path: notas.txt
           files: MF-v${{ steps.v.outputs.name }}.apk
           make_latest: true

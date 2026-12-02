@@ -1374,9 +1374,12 @@ function anunciarSiguiente(trasCierre){
       <div style="text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px">
         <b>${esc(n.cliente || 'Cliente sin nombre')}</b>${rutaHtml(n)}</div>
       <div class="btns">${dirN ? `<button class="btn" data-x="nav">${IC.nav}Navegar</button>` : '<button class="btn" data-x="ok">Cerrar</button>'}
-        <button class="btn primary" data-x="camino">${IC.truck}Voy en camino</button></div></div>`,
+        <button class="btn primary" data-x="camino">${IC.truck}Voy en camino</button>
+        <button class="btn ghost" data-x="ahorano">Ahora no</button><button class="btn ghost" data-x="otrodia">📅 Otro día</button></div></div>`,
     el => {
       const ok = el.querySelector('[data-x=ok]'); if (ok) ok.onclick = cerrarModal;
+      el.querySelector('[data-x=ahorano]').onclick = () => { cerrarModal(); toast('Queda pendiente · elige otro servicio de la lista cuando quieras'); };
+      el.querySelector('[data-x=otrodia]').onclick = () => { cerrarModal(); ofrecerPosponer(n); };
       el.querySelector('[data-x=camino]').onclick = () => { cerrarModal(); marcarCamino(n); };
       const nb = el.querySelector('[data-x=nav]'); if (nb) nb.onclick = () => { cerrarModal(); navegar(n); };
     });
