@@ -1096,87 +1096,20 @@ public class MainActivity extends Activity {
             });
         }
 
-        /* JADX WARN: Removed duplicated region for block: B:17:0x0058 A[Catch: Exception -> 0x007d, TryCatch #0 {Exception -> 0x007d, blocks: (B:3:0x0005, B:5:0x001c, B:9:0x002a, B:11:0x0035, B:15:0x0043, B:17:0x0058, B:19:0x005f), top: B:2:0x0005 }] */
-        @android.webkit.JavascriptInterface
-        /*
-            Code decompiled incorrectly, please refer to instructions dump.
-            To view partially-correct add '--show-bad-code' argument
-        */
-        public java.lang.String permisos() {
-            /*
-                r7 = this;
-                org.json.JSONObject r0 = new org.json.JSONObject
-                r0.<init>()
-                java.lang.String r1 = "gps"
-                cl.marafletes.pendientes.MainActivity r2 = cl.marafletes.pendientes.MainActivity.this     // Catch: java.lang.Exception -> L7d
-                java.lang.String r3 = "android.permission.ACCESS_FINE_LOCATION"
-                boolean r2 = cl.marafletes.pendientes.MainActivity.m33$$Nest$mtiene(r2, r3)     // Catch: java.lang.Exception -> L7d
-                r0.put(r1, r2)     // Catch: java.lang.Exception -> L7d
-                java.lang.String r1 = "fondo"
-                int r2 = android.os.Build.VERSION.SDK_INT     // Catch: java.lang.Exception -> L7d
-                r3 = 29
-                r4 = 0
-                r5 = 1
-                if (r2 < r3) goto L29
-                cl.marafletes.pendientes.MainActivity r2 = cl.marafletes.pendientes.MainActivity.this     // Catch: java.lang.Exception -> L7d
-                java.lang.String r3 = "android.permission.ACCESS_BACKGROUND_LOCATION"
-                boolean r2 = cl.marafletes.pendientes.MainActivity.m33$$Nest$mtiene(r2, r3)     // Catch: java.lang.Exception -> L7d
-                if (r2 == 0) goto L27
-                goto L29
-            L27:
-                r2 = r4
-                goto L2a
-            L29:
-                r2 = r5
-            L2a:
-                r0.put(r1, r2)     // Catch: java.lang.Exception -> L7d
-                java.lang.String r1 = "notif"
-                int r2 = android.os.Build.VERSION.SDK_INT     // Catch: java.lang.Exception -> L7d
-                r3 = 33
-                if (r2 < r3) goto L42
-                cl.marafletes.pendientes.MainActivity r2 = cl.marafletes.pendientes.MainActivity.this     // Catch: java.lang.Exception -> L7d
-                java.lang.String r3 = "android.permission.POST_NOTIFICATIONS"
-                boolean r2 = cl.marafletes.pendientes.MainActivity.m33$$Nest$mtiene(r2, r3)     // Catch: java.lang.Exception -> L7d
-                if (r2 == 0) goto L40
-                goto L42
-            L40:
-                r2 = r4
-                goto L43
-            L42:
-                r2 = r5
-            L43:
-                r0.put(r1, r2)     // Catch: java.lang.Exception -> L7d
-                cl.marafletes.pendientes.MainActivity r1 = cl.marafletes.pendientes.MainActivity.this     // Catch: java.lang.Exception -> L7d
-                java.lang.String r2 = "alarm"
-                java.lang.Object r1 = r1.getSystemService(r2)     // Catch: java.lang.Exception -> L7d
-                android.app.AlarmManager r1 = (android.app.AlarmManager) r1     // Catch: java.lang.Exception -> L7d
-                java.lang.String r2 = "exactas"
-                int r3 = android.os.Build.VERSION.SDK_INT     // Catch: java.lang.Exception -> L7d
-                r6 = 31
-                if (r3 < r6) goto L5e
-                boolean r3 = r1.canScheduleExactAlarms()     // Catch: java.lang.Exception -> L7d
-                if (r3 == 0) goto L5f
-            L5e:
-                r4 = r5
-            L5f:
-                r0.put(r2, r4)     // Catch: java.lang.Exception -> L7d
-                cl.marafletes.pendientes.MainActivity r2 = cl.marafletes.pendientes.MainActivity.this     // Catch: java.lang.Exception -> L7d
-                java.lang.String r3 = "power"
-                java.lang.Object r2 = r2.getSystemService(r3)     // Catch: java.lang.Exception -> L7d
-                android.os.PowerManager r2 = (android.os.PowerManager) r2     // Catch: java.lang.Exception -> L7d
-                java.lang.String r3 = "bateria"
-                cl.marafletes.pendientes.MainActivity r4 = cl.marafletes.pendientes.MainActivity.this     // Catch: java.lang.Exception -> L7d
-                java.lang.String r4 = r4.getPackageName()     // Catch: java.lang.Exception -> L7d
-                boolean r4 = r2.isIgnoringBatteryOptimizations(r4)     // Catch: java.lang.Exception -> L7d
-                r0.put(r3, r4)     // Catch: java.lang.Exception -> L7d
-                goto L7e
-            L7d:
-                r1 = move-exception
-            L7e:
-                java.lang.String r1 = r0.toString()
-                return r1
-            */
-            throw new UnsupportedOperationException("Method not decompiled: cl.marafletes.pendientes.MainActivity.Puente.permisos():java.lang.String");
+        @JavascriptInterface
+        public String permisos() {
+            JSONObject o = new JSONObject();
+            try {
+                MainActivity a = MainActivity.this;
+                o.put("gps", a.tiene("android.permission.ACCESS_FINE_LOCATION"));
+                o.put("fondo", Build.VERSION.SDK_INT < 29 || a.tiene("android.permission.ACCESS_BACKGROUND_LOCATION"));
+                o.put("notif", Build.VERSION.SDK_INT < 33 || a.tiene("android.permission.POST_NOTIFICATIONS"));
+                android.app.AlarmManager am = (android.app.AlarmManager) a.getSystemService("alarm");
+                o.put("exactas", Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms());
+                android.os.PowerManager pm = (android.os.PowerManager) a.getSystemService("power");
+                o.put("bateria", pm.isIgnoringBatteryOptimizations(a.getPackageName()));
+            } catch (Exception e) { }
+            return o.toString();
         }
 
         @JavascriptInterface
