@@ -1,0 +1,2491 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MF</title>
+<meta name="description" content="Plan de trabajo, recordatorios y checklist de fletes, mudanzas y envíos.">
+<meta name="theme-color" content="#0B0B0C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0B0C; --surface:#151517; --surface2:#1D1D20; --surface3:#26262A; --line:#2C2C31;
+  --text:#F4F4F5; --muted:#9C9CA5; --dim:#6B6B73;
+  --orange:#FF6B00; --orange2:#FF8A2B; --orange-soft:rgba(255,107,0,.14);
+  --ok:#22C55E; --ok-soft:rgba(34,197,94,.14); --danger:#F04438; --danger-soft:rgba(240,68,56,.15);
+  --warn:#F5B90B; --warn-soft:rgba(245,185,11,.14); --info:#60A5FA; --info-soft:rgba(96,165,250,.14);
+  --r:16px; --font:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --cond:'Barlow Condensed','Arial Narrow',var(--font);
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px}
+body{min-height:100vh;padding-bottom:calc(96px + var(--safe-b))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--text)}
+a{color:var(--orange2)}
+.hidden{display:none!important}
+html:not(.nativo) .solo-nativo, html.nativo .solo-web{display:none!important}
+
+/* ---------- Cabecera ---------- */
+header{position:sticky;top:0;z-index:20;background:rgba(11,11,12,.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.logo-img{height:42px;width:auto;flex:none;display:block}
+header .tagline{letter-spacing:1.2px;white-space:nowrap}
+.wordmark{font-family:var(--cond);font-weight:800;font-size:22px;letter-spacing:.5px;line-height:1}
+.wordmark .o{color:var(--orange)} .wordmark small{font-size:14px;color:var(--orange);margin-left:1px}
+.tagline{font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:3px}
+.status{display:flex;gap:6px}
+.chip-st{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:5px 9px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)} .dot.warn{background:var(--warn)}
+
+main{max-width:640px;margin:0 auto;padding:16px}
+.view{display:none} .view.active{display:block}
+h2.sec{font-family:var(--cond);font-weight:700;font-size:15px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);margin:22px 2px 10px;display:flex;align-items:center;gap:8px}
+h2.sec .count{background:var(--surface2);color:var(--text);border-radius:99px;padding:1px 8px;font-size:13px;letter-spacing:0}
+h2.sec .grow{flex:1}
+
+/* ---------- Resumen del día ---------- */
+.day{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.day h1{font-family:var(--cond);font-weight:800;font-size:30px;margin:0;line-height:1}
+.day p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.btn-listen{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);padding:9px 12px;border-radius:12px;font-weight:600;font-size:14px;white-space:nowrap}
+.btn-listen svg{width:18px;height:18px;color:var(--orange)}
+.progress{margin-top:14px;height:8px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--orange),var(--orange2));border-radius:99px;transition:width .4s}
+
+/* ---------- Tarjeta AHORA ---------- */
+.now{margin-top:16px;border-radius:20px;padding:18px;position:relative;overflow:hidden;
+  background:linear-gradient(145deg,#1d1208 0%,#151517 55%);border:1px solid rgba(255,107,0,.45)}
+.now::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--orange)}
+.now .lbl{display:flex;align-items:center;gap:8px;font-family:var(--cond);font-weight:700;letter-spacing:1.5px;font-size:13px;color:var(--orange2);text-transform:uppercase}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--orange);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,107,0,.7)}70%{box-shadow:0 0 0 10px rgba(255,107,0,0)}100%{box-shadow:0 0 0 0 rgba(255,107,0,0)}}
+.now h3{margin:10px 0 2px;font-size:22px;font-weight:700;line-height:1.2}
+.now .route{margin-top:12px}
+.timer{font-family:var(--cond);font-weight:800;font-size:54px;line-height:1;margin:14px 0 2px;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.timer.over{color:var(--danger)}
+.timer-sub{color:var(--muted);font-size:13px}
+.now .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.empty{text-align:center;padding:34px 18px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:var(--r)}
+.empty svg{width:46px;height:46px;color:var(--orange);opacity:.9}
+.empty b{display:block;color:var(--text);font-size:17px;margin:8px 0 4px}
+
+/* ---------- Botones ---------- */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 14px;border-radius:12px;font-weight:700;font-size:15px;background:var(--surface3);border:1px solid var(--line);min-height:48px;text-decoration:none;color:var(--text)}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:#111}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#06240f}
+.btn.wa{background:#1FAF55;border-color:#1FAF55;color:#04210f}
+.btn.rojo{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.danger{background:transparent;border-color:rgba(240,68,56,.5);color:#ff8a80}
+.btn.ghost{background:transparent}
+.now.bloqueada .actions{opacity:.45;pointer-events:none;transition:opacity .3s}
+.btn.wide{grid-column:1/-1}
+.btn:active{transform:scale(.98)}
+
+/* ---------- Lista de servicios ---------- */
+.list{display:flex;flex-direction:column;gap:10px}
+.svc{display:flex;gap:12px;align-items:stretch;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 14px 12px;position:relative;overflow:hidden;text-align:left;width:100%}
+.svc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--pc,var(--dim))}
+.svc .check{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--dim);display:grid;place-items:center;margin-top:2px}
+.svc .check svg{width:16px;height:16px;opacity:0}
+.svc.done{opacity:.55} .svc.done .check{background:var(--ok);border-color:var(--ok)} .svc.done .check svg{opacity:1;color:#06240f}
+.svc.done .title{text-decoration:line-through}
+.svc .body{flex:1;min-width:0}
+.svc .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.svc .time{font-family:var(--cond);font-weight:800;font-size:22px;line-height:1}
+.svc .title{font-weight:700;font-size:16px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svc .meta{color:var(--muted);font-size:13px;margin-top:4px}
+.pill{font-family:var(--cond);font-weight:700;letter-spacing:1px;font-size:12px;padding:3px 8px;border-radius:6px;text-transform:uppercase;background:var(--surface3);color:var(--muted)}
+.p-atrasado{--pc:var(--danger)} .p-atrasado .prio{background:var(--danger-soft);color:#ff8a80}
+.p-urgente{--pc:var(--orange)} .p-urgente .prio{background:var(--orange-soft);color:var(--orange2)}
+.p-proximo{--pc:var(--warn)} .p-proximo .prio{background:var(--warn-soft);color:var(--warn)}
+.p-tarde{--pc:var(--info)} .p-tarde .prio{background:var(--info-soft);color:var(--info)}
+.p-prog{--pc:var(--dim)}
+.p-activo{--pc:var(--ok)} .p-activo .prio{background:var(--ok-soft);color:var(--ok)}
+.prio.p-atrasado{background:var(--danger-soft);color:#ff8a80} .prio.p-urgente{background:var(--orange-soft);color:var(--orange2)}
+.prio.p-proximo{background:var(--warn-soft);color:var(--warn)} .prio.p-tarde{background:var(--info-soft);color:var(--info)}
+.svc .title,.svc .meta{display:block}
+.tipo{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--surface3);color:var(--text)}
+.tipo svg{width:14px;height:14px;color:var(--orange)}
+.route{display:grid;grid-template-columns:14px 1fr;gap:2px 8px;font-size:14px;margin-top:8px}
+.route .a,.route .b{width:10px;height:10px;border-radius:50%;margin-top:4px}
+.route .a{border:2px solid var(--orange)} .route .b{background:var(--orange)}
+.route .ln{width:2px;height:10px;background:var(--line);margin-left:4px}
+.route span{color:var(--text);overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- Barra inferior ---------- */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(17,17,19,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:1fr 1fr 96px 1fr 1fr;align-items:end;padding:8px 6px calc(8px + var(--safe-b))}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--dim);padding:6px 0}
+.tab svg{width:23px;height:23px}
+.tab.active{color:var(--orange)}
+.fab{justify-self:center;width:68px;height:68px;border-radius:50%;background:var(--orange);color:#111;display:grid;place-items:center;margin:-38px 0 16px;
+  box-shadow:0 8px 24px rgba(255,107,0,.45),0 0 0 6px var(--bg);position:relative}
+.fab svg{width:32px;height:32px}
+.fab-lbl{position:absolute;bottom:-17px;font-size:11px;font-weight:700;color:var(--orange);white-space:nowrap}
+
+/* ---------- Hojas y modales ---------- */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;
+  padding:10px 18px calc(20px + var(--safe-b));animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.5}}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--surface3);margin:0 auto 12px}
+.sheet h3{font-family:var(--cond);font-weight:800;font-size:26px;margin:4px 0 4px;line-height:1.1}
+.sheet .sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+.prompt{text-align:center;padding-top:6px}
+.prompt .big-ico{width:68px;height:68px;border-radius:20px;background:var(--orange-soft);display:grid;place-items:center;margin:4px auto 10px;color:var(--orange)}
+.prompt .big-ico svg{width:36px;height:36px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.chip{padding:11px 15px;border-radius:12px;background:var(--surface3);border:1px solid var(--line);font-weight:700;font-size:15px}
+.chip.sel,.chip:active{background:var(--orange);color:#111;border-color:var(--orange)}
+
+/* ---------- Formulario ---------- */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:0 0 6px 2px}
+.inp{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px;outline:none}
+.inp:focus{border-color:var(--orange)}
+.inp.det{border-color:rgba(255,107,0,.55);background:#140d07}
+textarea.inp{min-height:84px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:5px}
+.seg button{padding:11px 4px;border-radius:10px;font-weight:700;font-size:14px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button svg{width:17px;height:17px}
+.seg button.sel{background:var(--orange);color:#111}
+.seg4{grid-template-columns:repeat(4,1fr)} .seg4 button{font-size:13px}
+.check.pin{border:0;background:var(--orange-soft);color:var(--orange)} .check.pin svg{opacity:1}
+.ac{position:relative}
+.sugs{position:absolute;left:0;right:0;top:calc(100% - 18px);z-index:6;background:var(--surface2);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.sugs:empty{display:none}
+.sug{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:11px 12px;border-top:1px solid var(--line);font-size:14px}
+.sug:first-child{border-top:0}
+.sug svg{width:18px;height:18px;color:var(--orange);flex:none;margin-top:2px}
+.sug b{display:block;font-size:15px} .sug small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.sug:active{background:var(--surface3)}
+.geo-ok{font-size:12px;margin:6px 2px 0;color:var(--ok);min-height:14px}
+.det-note{font-size:13px;color:var(--orange2);background:var(--orange-soft);border-radius:10px;padding:9px 12px;margin-bottom:14px}
+
+/* ---------- Voz ---------- */
+.voice{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 30%,#2a1606 0%,#0B0B0C 60%);display:flex;flex-direction:column;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(20px + var(--safe-b))}
+.voice .vtop{display:flex;justify-content:space-between;align-items:center}
+.voice .mic{width:132px;height:132px;border-radius:50%;background:var(--orange);color:#111;display:grid;place-items:center;margin:34px auto 14px;position:relative}
+.voice .mic svg{width:56px;height:56px}
+.voice .mic.rec::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:3px solid var(--orange);animation:ring 1.4s infinite}
+@keyframes ring{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.25);opacity:0}}
+.voice .state{text-align:center;font-family:var(--cond);font-weight:700;font-size:22px;letter-spacing:1px}
+.voice .hint{text-align:center;color:var(--muted);font-size:14px;margin:6px auto 0;max-width:420px}
+.voice textarea{flex:1;min-height:120px;margin-top:18px;font-size:18px;line-height:1.4}
+.voice .btns{margin-top:12px}
+
+/* ---------- Historial ---------- */
+.search{display:flex;gap:8px}
+.filters{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px}
+.filters .chip{padding:8px 12px;font-size:13px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-family:var(--cond);font-size:28px;font-weight:800;line-height:1}
+.stat span{font-size:12px;color:var(--muted)}
+.hcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.hcard summary{list-style:none;cursor:pointer}
+.hcard summary::-webkit-details-marker{display:none}
+.hcard .hd{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.hcard .when{font-size:13px;color:var(--muted)}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.kv dt{color:var(--muted)} .kv dd{margin:0;word-break:break-word}
+.hcard .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.hcard .acts .btn{flex:1;min-height:40px;padding:8px 10px;font-size:13px}
+
+/* ---------- Ajustes ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.card h4{margin:0 0 4px;font-size:16px}
+.card p{margin:0 0 12px;color:var(--muted);font-size:14px;line-height:1.45}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.set-row:first-of-type{border-top:0}
+.switch{width:50px;height:30px;border-radius:99px;background:var(--surface3);position:relative;flex:none;transition:.2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:var(--orange)} .switch.on::after{left:23px}
+ol.steps{margin:0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.6}
+ol.steps b{color:var(--text)}
+
+.toast{position:fixed;left:50%;bottom:calc(110px + var(--safe-b));transform:translateX(-50%);z-index:80;background:#fff;color:#111;font-weight:600;font-size:14px;
+  padding:11px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:calc(100% - 32px);animation:up .2s}
+@media (min-width:700px){ .overlay{align-items:center} .sheet{border-radius:22px;border-bottom:1px solid var(--line)} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <img class="logo-img" src="icons/logo-icono.svg" alt="MF Marafletes">
+    <div>
+      <div class="wordmark">MARA<span class="o">FLETES</span><small>.CL</small></div>
+      <div class="tagline">Fletes · Mudanzas · Envíos</div>
+    </div>
+  </div>
+  <div class="status">
+    <span class="chip-st" id="stGps" title="GPS"><span class="dot"></span>GPS</span>
+  </div>
+</header>
+
+<main>
+  <!-- ======== PLAN ======== -->
+  <section class="view active" id="v-plan">
+    <div class="day">
+      <div>
+        <h1 id="dayTitle">Hoy</h1>
+        <p id="daySub">—</p>
+      </div>
+      <button class="btn-listen" id="btnListen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>Escuchar plan</button>
+    </div>
+    <div class="progress"><i id="progBar" style="width:0"></i></div>
+    <div id="nowBox"></div>
+    <h2 class="sec">Pendientes <span class="count" id="cntPend">0</span><span class="grow"></span></h2>
+    <div class="list" id="listPend"></div>
+    <div id="futBox"></div>
+    <div id="doneBox"></div>
+  </section>
+
+  <!-- ======== HISTORIAL ======== -->
+  <section class="view" id="v-hist">
+    <div class="day"><div><h1>Historial</h1><p>Servicios finalizados</p></div></div>
+    <div class="stats" style="margin-top:14px" id="hStats"></div>
+    <div class="search" style="margin-top:14px"><input class="inp" id="hSearch" placeholder="Buscar cliente, dirección, teléfono…"></div>
+    <div class="filters" id="hFilters"></div>
+    <div class="list" id="hList" style="margin-top:12px"></div>
+  </section>
+
+  <!-- ======== AJUSTES ======== -->
+  <section class="view" id="v-set">
+    <div class="day"><div><h1>Ajustes</h1><p>Equipo, permisos y respaldo</p></div></div>
+    <h2 class="sec">Perfil</h2>
+    <div class="card">
+      <p>¿Quién usa este teléfono? El jefe agenda y asigna servicios; los choferes los hacen.</p>
+      <div class="seg" id="segPerfil" style="grid-template-columns:repeat(2,1fr)"></div>
+      <div class="field" style="margin-top:12px"><label>Tu nombre</label><input class="inp" id="cfgName" placeholder="Ej: Kelvin"></div>
+      <div class="field" style="margin-bottom:0"><label>Choferes del equipo (separados por coma)</label><input class="inp" id="cfgChoferes" placeholder="Kelvin, Ángel, Ciro"></div>
+    </div>
+    <h2 class="sec">Permisos</h2>
+    <div class="card">
+      <div class="set-row"><div><b>Notificaciones</b><div class="tagline" style="letter-spacing:0;text-transform:none" id="permNotif">—</div></div><button class="btn" id="btnNotif" style="min-height:40px">Activar</button></div>
+      <div class="set-row"><div><b>GPS (llegada al sitio)</b><div class="tagline" style="letter-spacing:0;text-transform:none" id="permGps">—</div></div><button class="btn" id="btnGps" style="min-height:40px">Activar</button></div>
+      <div class="set-row solo-nativo"><div><b>Sin ahorro de batería</b><div class="tagline" style="letter-spacing:0;text-transform:none" id="permBateria">—</div></div><button class="btn" id="btnBateria" style="min-height:40px">Permitir</button></div>
+      <div class="set-row solo-nativo"><div><b>GPS con la app cerrada</b><div class="tagline" style="letter-spacing:0;text-transform:none" id="permFondo">—</div></div><button class="btn" id="btnFondo" style="min-height:40px">Permitir</button></div>
+      <div class="set-row"><div><b>Leer avisos en voz alta</b><div class="tagline" style="letter-spacing:0;text-transform:none">La app te habla los recordatorios</div></div><button class="switch" id="swVoz" aria-label="Voz"></button></div>
+    </div>
+    <h2 class="sec">Llegada por GPS</h2>
+    <div class="card">
+      <p>Distancia a la que la app considera que ya llegaste (el GPS a veces marca un punto cercano y no exacto).</p>
+      <div class="seg seg4" id="segRadio"></div>
+    </div>
+    <h2 class="sec">Acceso rápido (widget)</h2>
+    <div class="card solo-web">
+      <ol class="steps">
+        <li>Instala la app: menú <b>⋮</b> de Chrome → <b>Agregar a pantalla principal / Instalar</b>.</li>
+        <li><b>Mantén presionado</b> el ícono MF en tu pantalla: aparece <b>“Dictar servicio”</b>.</li>
+        <li><b>Arrástralo</b> a tu pantalla: queda un botón que abre directo el micrófono.</li>
+      </ol>
+    </div>
+    <div class="card solo-nativo">
+      <ol class="steps">
+        <li>En tu pantalla de inicio, <b>mantén presionado</b> un espacio vacío → <b>Widgets</b>.</li>
+        <li>Busca <b>MF</b> y arrastra <b>“MF · Dictar servicio”</b>.</li>
+        <li>El widget muestra tu <b>próximo servicio</b> y el botón naranja abre el <b>micrófono</b> al instante.</li>
+      </ol>
+    </div>
+    <h2 class="sec">Sincronización 🔄</h2>
+    <div class="card" id="syncBox"></div>
+    <h2 class="sec">Mis lugares ⭐</h2>
+    <div class="card">
+      <p>Palabras clave para direcciones que usas seguido. Si dices “llevar a <b style="color:var(--text)">la base</b>” o “buscar en <b style="color:var(--text)">ESOL Cerrillos</b>”, la app pone la dirección exacta en origen o destino.</p>
+      <div class="list" id="lugaresList"></div>
+      <div class="btns"><button class="btn primary wide" id="btnLugar">+ Agregar lugar</button></div>
+    </div>
+    <h2 class="sec">Compañero de trabajo</h2>
+    <div class="card">
+      <p>Para mandarle servicios por WhatsApp con un toque. Él los abre y los guarda en su app.</p>
+      <div class="row2">
+        <div class="field"><label>Nombre</label><input class="inp" id="cfgComp" placeholder="Ej: Carlos"></div>
+        <div class="field"><label>WhatsApp</label><input class="inp" id="cfgCompTel" type="tel" placeholder="9 1234 5678"></div>
+      </div>
+    </div>
+    <h2 class="sec">Grupo de WhatsApp</h2>
+    <div class="card">
+      <p>Al finalizar, la app pregunta “¿Notificar por WhatsApp?”. Sin configurar nada, se abre WhatsApp con el reporte y las fotos listos: eliges el grupo y envías. <b style="color:var(--text)">Opcional:</b> configúralo abajo para que se envíe solo desde <b style="color:var(--text)">tu</b> número.</p>
+      <details class="det-note" style="margin:8px 0"><summary><b>📖 Paso a paso para automatizar</b></summary>
+        <ol style="padding-left:18px;margin:8px 0 0">
+          <li>Entra a <b>green-api.com</b> desde el navegador y crea tu cuenta (gratis).</li>
+          <li>En la consola toca <b>Crear instancia</b> y elige el plan gratuito (<b>Developer</b>).</li>
+          <li>Abre la instancia: aparece un <b>código QR</b>.</li>
+          <li>En tu teléfono: WhatsApp → ⋮ → <b>Dispositivos vinculados</b> → <b>Vincular dispositivo</b> y escanea ese QR. Debe ser <b>tu</b> WhatsApp, el que está en el grupo.</li>
+          <li>Cuando diga <b>authorized</b>, copia <b>idInstance</b>, <b>apiTokenInstance</b> y <b>apiUrl</b> y pégalos aquí abajo.</li>
+          <li>Toca <b>Elegir</b> y selecciona el grupo del trabajo. ¡Listo! Al decir “Sí, notificar” se envía solo.</li>
+        </ol>
+        <p style="margin:8px 0 0">Tu WhatsApp debe conectarse a internet al menos cada 14 días para no desvincularse.</p>
+      </details>
+      <div class="row2">
+        <div class="field"><label>idInstance</label><input class="inp" id="cfgGaId" inputmode="numeric"></div>
+        <div class="field"><label>apiTokenInstance</label><input class="inp" id="cfgGaTok"></div>
+      </div>
+      <div class="field"><label>apiUrl</label><input class="inp" id="cfgGaUrl" placeholder="https://api.green-api.com"></div>
+      <div class="set-row"><div><b>Grupo</b><div class="tagline" style="letter-spacing:0;text-transform:none" id="gaGrupo">Sin elegir</div></div><button class="btn" id="btnGaGrupo" style="min-height:40px">Elegir</button></div>
+      <div class="set-row solo-nativo"><div><b>Abrir enlaces MF en la app</b><div class="tagline" style="letter-spacing:0;text-transform:none">Una vez: toca “Agregar enlace” y marca marafletes.cl</div></div><button class="btn" id="btnEnlaces" style="min-height:40px">Activar</button></div>
+      <div class="set-row"><div><b>¿Te llegó un servicio?</b><div class="tagline" style="letter-spacing:0;text-transform:none">Si el enlace no abrió la app, pégalo aquí</div></div><button class="btn" id="btnPegar" style="min-height:40px">Pegar</button></div>
+    </div>
+    <h2 class="sec">Equipo y respaldo</h2>
+    <div class="card">
+      <p>Los datos se guardan en este teléfono. Pasa servicios a tu compañero o guarda un respaldo; al importar, se suman sin borrar lo que ya tienes.</p>
+      <div class="btns" style="margin-top:0">
+        <button class="btn" id="btnExport">Exportar respaldo</button>
+        <button class="btn" id="btnImport">Importar</button>
+        <button class="btn wide" id="btnShareApp">Compartir la app</button>
+      </div>
+      <input type="file" id="fileImport" accept="application/json,.json" class="hidden">
+    </div>
+    <button class="btn wide hidden" id="btnActualizar" style="margin-top:18px">🚀 Buscar actualización</button>
+    <p style="text-align:center;color:var(--dim);font-size:12px;margin:22px 0">MARAFLETES.CL · versión <span id="appVersion">1.4</span></p>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button class="tab active" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Plan</button>
+  <button class="tab" id="tabNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Manual</button>
+  <button class="fab" id="fab" aria-label="Dictar servicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg><span class="fab-lbl">Dictar</span></button>
+  <button class="tab" data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Historial</button>
+  <button class="tab" data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
+</nav>
+
+<div id="modalRoot"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   MARAFLETES.CL · Pendientes
+   Plan de trabajo con dictado por voz, prioridades, GPS y recordatorios.
+   ===================================================================== */
+
+// ---------- Íconos ----------
+const IC = {
+  flete:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h13v10H1zM14 9h4l4 4v3h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+  mudanza:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-7h6v7"/></svg>',
+  envio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  nav:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 22 2l-9 19-2-8z"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
+  flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></svg>',
+  truck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h13v10H1zM14 9h4l4 4v3h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>',
+  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>',
+};
+const TIPOS = { flete:'Flete', mudanza:'Mudanza', envio:'Envío' };
+// Cada cuánto preguntar "¿cómo vas?" mientras el servicio está en curso (min).
+const CHEQUEO = { mudanza:60, flete:45, envio:30 };
+const FRANJAS = { manana:{label:'Mañana', hora:'10:00'}, tarde:{label:'Tarde', hora:'15:00'}, cierre:{label:'Final jornada', hora:'17:30'} };
+const ACTIVOS = ['en_camino','en_sitio','en_curso','cargado'];
+const ESTADO_TXT = { pendiente:'Pendiente', en_camino:'En camino', en_sitio:'En el sitio', en_curso:'En curso', cargado:'Cargado', finalizado:'Finalizado', cancelado:'Cancelado' };
+// Cada servicio tiene 1 o 2 etapas: "carga" en el origen y "descarga" en el destino.
+// Con una sola dirección hay solo una etapa (descarga en esa dirección).
+const etapasDe = s => s.origen && s.destino ? ['carga', 'descarga'] : ['descarga'];
+const ETAPA = {
+  carga:    { ir:'a cargar', gerundio:'cargando', inf:'cargar', lugar:'origen', ico:'📦', nombre:'Carga' },
+  descarga: { ir:'a descargar', gerundio:'descargando', inf:'descargar', lugar:'destino', ico:'🏁', nombre:'Descarga' },
+};
+function etapaActual(s){ return s.etapa || (etapasDe(s).includes('carga') && !s.cargadoEn ? 'carga' : 'descarga'); }
+function puntoEtapa(s, etapa){
+  if (etapa === 'carga') return { dir:s.origen, geo:s.origenGeo, etapa };
+  return s.destino ? { dir:s.destino, geo:s.destinoGeo, etapa } : { dir:s.origen, geo:s.origenGeo, etapa };
+}
+function estadoTxt(s){
+  const e = ETAPA[etapaActual(s)], dos = etapasDe(s).length > 1;
+  switch (s.estado){
+    case 'en_camino': return dos ? `En camino ${e.ir}` : 'En camino';
+    case 'en_sitio':  return dos ? `En el ${e.lugar}` : 'En el sitio';
+    case 'en_curso':  return dos ? cap(e.gerundio) : 'En curso';
+    case 'cargado':   return 'Cargado ✓';
+    default: return ESTADO_TXT[s.estado] || s.estado;
+  }
+}
+
+// ---------- App Android (puente nativo) ----------
+// Dentro del APK existe window.MFNative; en el navegador se usan las funciones web.
+const NAT = window.MFNative || null;
+if (NAT) document.documentElement.classList.add('nativo');
+function abrirExterno(url){ if (NAT) NAT.abrir(url); else window.open(url, '_blank'); }
+async function compartirTexto(txt, extra = {}){
+  if (NAT){ NAT.compartir(txt + (extra.url ? ' ' + extra.url : '')); return; }
+  if (navigator.share){ try{ await navigator.share({ text:txt, ...extra }); return; }catch(e){ if (e.name === 'AbortError') return; } }
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt + (extra.url ? ' ' + extra.url : '')), '_blank');
+}
+
+// ---------- Datos ----------
+const LS_S = 'mf_servicios_v1', LS_C = 'mf_config_v1';
+function cargar(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } }
+let S = cargar(LS_S, []);
+let CFG = Object.assign({ conductor:'', radio:200, voz:true }, cargar(LS_C, {}));
+function guardar(){ try{ localStorage.setItem(LS_S, JSON.stringify(S)); }catch(e){} sincronizarNativo(); }
+function guardarCfg(){ try{ localStorage.setItem(LS_C, JSON.stringify(CFG)); }catch(e){} }
+
+// ---------- Equipo: choferes y jefe ----------
+if (!Array.isArray(CFG.choferes) || !CFG.choferes.length) CFG.choferes = ['Kelvin', 'Ángel', 'Ciro'];
+const esJefe = () => CFG.rol === 'jefe';
+const mismoNombre = (a, b) => sinAcentos(String(a || '').toLowerCase().trim()) === sinAcentos(String(b || '').toLowerCase().trim());
+const soyYo = nombre => mismoNombre(nombre, CFG.conductor);
+function choferTag(s){
+  if (s.chofer) return `<span class="pill" style="text-transform:none;${soyYo(s.chofer) ? 'background:var(--orange-soft);color:var(--orange2)' : ''}">👤 ${esc(s.chofer)}</span>`;
+  return s.syncId || esJefe() ? '<span class="pill" style="text-transform:none">👥 Cualquiera</span>' : '';
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const byId = id => S.find(s => s.id === id);
+
+// ---------- Utilidades ----------
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hoy = () => ymd(new Date());
+const masDias = n => { const d = new Date(); d.setDate(d.getDate()+n); return ymd(d); };
+const horaTxt = ts => { const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const sinAcentos = t => t.normalize('NFD').replace(/[̀-ͯ]/g,'');
+const cap = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+const capPal = t => t.toLowerCase().replace(/(^|\s)(\p{L})/gu, (m,a,b) => a + b.toUpperCase());
+function fechaLarga(f){
+  const [y,m,d] = f.split('-').map(Number); const dt = new Date(y, m-1, d);
+  if (f === hoy()) return 'Hoy'; if (f === masDias(1)) return 'Mañana';
+  return dt.toLocaleDateString('es-CL', { weekday:'long', day:'numeric', month:'short' });
+}
+function durTxt(min){
+  min = Math.max(0, Math.round(min)); const h = Math.floor(min/60), m = min % 60;
+  if (!h) return `${m} min`; return m ? `${h} h ${m} min` : `${h} h`;
+}
+function telLink(t){ const d = String(t||'').replace(/[^\d+]/g,''); return d; }
+function waLink(t){ let d = String(t||'').replace(/\D/g,''); if (d.length === 9 && d[0] === '9') d = '56' + d; return `https://wa.me/${d}`; }
+const mapsLink = q => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q + ', Chile')}`;
+const wazeLink = q => `https://waze.com/ul?q=${encodeURIComponent(q + ', Chile')}&navigate=yes`;
+// Con coordenadas (dirección elegida de las sugerencias) la navegación va al punto exacto.
+const urlWaze = p => p.geo ? `https://waze.com/ul?ll=${p.geo.lat},${p.geo.lon}&navigate=yes` : wazeLink(p.dir);
+const urlMaps = p => p.geo ? `https://www.google.com/maps/dir/?api=1&destination=${p.geo.lat},${p.geo.lon}` : mapsLink(p.dir);
+
+// ---------- Plan y prioridad ----------
+function horaEfectiva(s){ return s.hora || (FRANJAS[s.franja] && FRANJAS[s.franja].hora) || '23:59'; }
+function tsDe(s){ const [y,m,d] = s.fecha.split('-').map(Number); const [h,mi] = horaEfectiva(s).split(':').map(Number); return new Date(y, m-1, d, h, mi).getTime(); }
+function cuandoTxt(s){
+  if (s.hora) return s.hora;
+  if (FRANJAS[s.franja]) return FRANJAS[s.franja].label;
+  return 'Sin hora';
+}
+function abiertos(){
+  return S.filter(s => s.estado !== 'finalizado' && s.estado !== 'cancelado')
+    .sort((a,b) => (ACTIVOS.includes(b.estado) - ACTIVOS.includes(a.estado)) || (tsDe(a) - tsDe(b)) || (a.creado - b.creado));
+}
+// Mis servicios: los asignados a mí o sin chofer. Los de otros choferes se ven aparte ("Del equipo"). El jefe ve todo.
+const mio = s => esJefe() || !s.chofer || soyYo(s.chofer);
+function planHoy(){ const h = hoy(); return abiertos().filter(s => s.fecha <= h && mio(s)); }
+function futuros(){ const h = hoy(); return abiertos().filter(s => s.fecha > h && mio(s)); }
+function delEquipo(){ return abiertos().filter(s => !mio(s)); }
+function enFoco(){ return planHoy()[0] || null; }
+function prioridad(s){
+  if (ACTIVOS.includes(s.estado)) return { k:'activo', t:estadoTxt(s) };
+  if (s.fecha > hoy()) return { k:'prog', t:'Programado' };
+  const d = (tsDe(s) - Date.now()) / 60000;
+  if (!s.hora && !s.franja) return { k:'tarde', t:'Sin hora' };
+  if (d < -10) return { k:'atrasado', t:'Atrasado' };
+  if (d <= 60) return { k:'urgente', t:'Urgente' };
+  if (d <= 180) return { k:'proximo', t:'Próximo' };
+  return { k:'tarde', t:'Más tarde' };
+}
+
+// ---------- Mis lugares: palabras clave → dirección exacta ----------
+// Ej: "la base" → Av. Escuela Agrícola 1710, Macul. Se usan al dictar y al escribir direcciones.
+const LS_L = 'mf_lugares_v1';
+const LUGARES_INICIALES = [
+  { id:'base', nombre:'La base', claves:['la base', 'base'], dir:'Avenida Escuela Agrícola 1710, Macul', geo:{ lat:-33.49093, lon:-70.61541 } },
+  { id:'esol-se', nombre:'ESOL Santa Elena', claves:['esol santa elena'], dir:'Santa Elena 1551, Santiago', geo:{ lat:-33.46399, lon:-70.62896 } },
+  { id:'esol-ce', nombre:'ESOL Cerrillos', claves:['esol cerrillos'], dir:'El Pinar 5039, Cerrillos', geo:{ lat:-33.48734, lon:-70.70425 } },
+  { id:'electrocom', nombre:'Electrocom', claves:['electrocom'], dir:'Nataniel Cox 1065 (esq. Av. Matta), Santiago', geo:{ lat:-33.45967, lon:-70.65190 } },
+];
+let LUGARES = cargar(LS_L, null) || LUGARES_INICIALES.map(x => Object.assign({}, x));
+function guardarLugares(){ try{ localStorage.setItem(LS_L, JSON.stringify(LUGARES)); }catch(e){} }
+const normTxt = t => sinAcentos(String(t || '').toLowerCase()).replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const etiquetaLugar = l => `${l.nombre} · ${l.dir}`;
+// Busca palabras clave de Mis lugares dentro de un texto (la más larga primero, sin pisarse).
+function lugaresEn(texto){
+  const n = ' ' + normTxt(texto) + ' ', usados = [], out = [];
+  const claves = [];
+  LUGARES.forEach(l => (l.claves || []).forEach(c => { const k = normTxt(c); if (k) claves.push({ l, k }); }));
+  claves.sort((a, b) => b.k.length - a.k.length);
+  for (const { l, k } of claves){
+    let i = n.indexOf(' ' + k + ' ');
+    while (i >= 0){
+      const ini = i + 1, fin = ini + k.length;
+      if (!usados.some(u => ini < u[1] && fin > u[0])){ usados.push([ini, fin]); out.push({ l, ini, antes:n.slice(Math.max(0, ini - 40), ini) }); }
+      i = n.indexOf(' ' + k + ' ', fin);
+    }
+  }
+  return out.sort((a, b) => a.ini - b.ini);
+}
+function lugarPorTexto(texto){
+  const n = normTxt(texto); if (!n) return null;
+  return LUGARES.find(l => normTxt(etiquetaLugar(l)) === n || normTxt(l.dir) === n || (l.claves || []).some(c => normTxt(c) === n)) || null;
+}
+// Pone los lugares guardados en origen o destino según lo que se dijo antes ("a la base" → destino, "en ESOL" → origen).
+function aplicarLugares(raw, r){
+  for (const h of lugaresEn(raw)){
+    const l = h.l, etq = etiquetaLugar(l), claves = (l.claves || []).map(normTxt);
+    const contiene = v => claves.some(k => (' ' + normTxt(v) + ' ').includes(' ' + k + ' '));
+    let rol = contiene(r.origen) ? 'origen' : contiene(r.destino) ? 'destino' : '';
+    if (!rol){
+      if (/\b(a|al|hasta|hacia|para|llevar a|llevarlo a|llevarla a|entregar en|entrega en|dejar en|deja en|destino|llega a|va a|vamos a|voy a)\s*(la |el )?$/.test(h.antes)) rol = 'destino';
+      else if (/\b(en|de|desde|del|buscar en|retirar en|recoger en|sale de|origen|parte en)\s*(la |el )?$/.test(h.antes)) rol = 'origen';
+      else rol = r.origen && !r.destino ? 'destino' : 'origen';
+    }
+    r[rol] = etq; r[rol + 'Geo'] = l.geo || null;
+    // Si el "cliente" detectado es en realidad el nombre del lugar (ej. "Esol"), no es un cliente.
+    const nc = normTxt(r.cliente);
+    if (nc && (normTxt(l.nombre).includes(nc) || claves.some(k => k.includes(nc)))) r.cliente = '';
+  }
+}
+// Al abrir la app, ubica en el mapa los lugares que aún no tienen coordenadas.
+async function ubicarLugares(){
+  let cambio = false;
+  for (const l of LUGARES){
+    if (l.geo || !navigator.onLine) continue;
+    const r = await mejorDireccion(l.dir); if (r){ l.geo = r.geo; cambio = true; }
+    await new Promise(x => setTimeout(x, 800));
+  }
+  if (cambio){ guardarLugares(); if ($('#v-set').classList.contains('active')) renderLugares(); }
+}
+
+// ---------- Interpretar lo dictado ----------
+const NUMS = { una:1, uno:1, dos:2, tres:3, cuatro:4, cinco:5, seis:6, siete:7, ocho:8, nueve:9, diez:10, once:11, doce:12 };
+// Interpreta lo dictado. Primero por palabras clave ("para María", "voy a llevar…", "desde…", "va a…");
+// lo que no se encuentre así, se completa con el método por frases (interpretarFrase).
+function interpretar(raw){
+  const r = interpretarFrase(raw);
+  const f = fechaExplicita(raw); if (f) r.fecha = f;
+  const g = segmentar(raw);
+  if (g.cliente) r.cliente = g.cliente;
+  if (g.origen || g.destino){ r.origen = g.origen; r.destino = g.destino; r.notas = g.carga || ''; }
+  else if (g.carga && !r.notas) r.notas = g.carga;   // "llevar X a Y": el método por frases ya separó carga y destino
+  if (g.telefono && !r.telefono) r.telefono = g.telefono;
+  aplicarLugares(raw, r);
+  r.detectado = [];
+  ['tipo','hora','cliente','origen','destino','telefono','fecha','notas'].forEach(k => { if (r[k] && !(k === 'fecha' && r[k] === hoy())) r.detectado.push(k); });
+  if (r.franja) r.detectado.push('franja');
+  return r;
+}
+
+const MESES = { enero:1, febrero:2, marzo:3, abril:4, mayo:5, junio:6, julio:7, agosto:8, septiembre:9, setiembre:9, octubre:10, noviembre:11, diciembre:12 };
+// "el día 25 de octubre", "25 de octubre", "el día 25" → YYYY-MM-DD (si ya pasó, el próximo).
+function fechaExplicita(raw){
+  const n = sinAcentos(raw.toLowerCase()), hoyD = new Date(); hoyD.setHours(0, 0, 0, 0);
+  let m = n.match(/\b(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+(?:de\s+|del\s+)?(\d{4}))?/);
+  if (m){
+    const d = +m[1], mes = MESES[m[2]]; let y = m[3] ? +m[3] : hoyD.getFullYear();
+    if (d < 1 || d > 31) return '';
+    let dt = new Date(y, mes - 1, d);
+    if (!m[3] && dt < hoyD) dt = new Date(y + 1, mes - 1, d);
+    return ymd(dt);
+  }
+  m = n.match(/\b(?:el\s+)?dia\s+(\d{1,2})\b/);
+  if (m){
+    const d = +m[1]; if (d < 1 || d > 31) return '';
+    let dt = new Date(hoyD.getFullYear(), hoyD.getMonth(), d);
+    if (dt < hoyD) dt = new Date(hoyD.getFullYear(), hoyD.getMonth() + 1, d);
+    return ymd(dt);
+  }
+  return '';
+}
+
+// Divide el dictado en partes según palabras clave. Cada parte va desde su palabra clave hasta la siguiente.
+const MARCAS = [
+  ['tipo', /\b(?:tengo |hay )?(?:un |una )?servicio de (?:traslado|flete|mudanza|envio|transporte)\b|\b(?:es |sera )?(?:un |una )(?:traslado|flete|mudanza|envio)\b/g],
+  ['cliente', /\bpara (?!(?:las?|los|el|hoy|manana|pasado|ir|que|llevar|mover|dejar|retirar|buscar|entregar|eso|esto)\b)(?=[a-zñ])|\bse llama\b|\b(?:el |la )?client[ea](?: es| se llama)?\b|\ba nombre de\b|\b(?:su )?nombre(?: es)?\b|\bpreguntar por\b|\bcontacto(?: es)?\b/g],
+  ['tel', /\b(?:y )?(?:su |el )?(?:telefono|numero|fono|celular|whatsapp)(?: es| de contacto)?\b/g],
+  ['tiempo', /\b(?:para )?el dia\b|\b(?:para )?el (?=\d{1,2}\b)|\b\d{1,2} de (?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b|\b(?:para )?(?:hoy|pasado manana|manana)\b(?! (?:en|por) la)|\b(?:a las?|para las?|como a las?|tipo a las?|antes de las|despues de las)\s+(?=\d|una\b|dos\b|tres\b|cuatro\b|cinco\b|seis\b|siete\b|ocho\b|nueve\b|diez\b|once\b|doce\b)|\b(?:en|por|para) la (?:tarde|manana)\b|\bal final de (?:la )?jornada\b|\bmedio ?dia\b|\b(?:el )?(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/g],
+  ['carga', /\b(?:y )?(?:voy a|vamos a|hay que|tengo que|tenemos que|debo|debemos)?\s*(?:llevar|trasladar|mover|transportar|cargar|retirar|buscar)(?: las?| los?)?\b|\b(?:la )?carga(?: es| son| seria)?\b|\b(?:la )?descripcion(?: es)?\b|\bdetalles?(?: es| son)?\b/g],
+  ['origen', /\b(?:y )?(?:la )?direccion(?: de origen| de retiro| de inicio)?(?: es)?\b|\bdesde\b|\b(?:el )?origen(?: es)?\b|\bretir(?:o|ar|amos|an) en\b|\bsale de\b|\bparte en\b|\bbusc(?:o|ar|amos) en\b|\brecog(?:er|emos|e) en\b|\b(?:esta|queda) en\b/g],
+  ['destino', /\b(?:y )?(?:va|van|se va|vamos|voy|lo llevo|la llevo|se lleva) (?:a|hacia|para)\b(?! (?:llevar|trasladar|mover|ser|estar|hacer)\b)|\bhasta\b|\ba ?donde(?: va| llega)?\b|\b(?:el )?destino(?: final)?(?: es)?\b|\b(?:la )?direccion de (?:destino|entrega|llegada)(?: es)?\b|\blleg(?:a|ar|amos|an) a\b|\bentreg(?:a|ar|amos|an) en\b|\bdej(?:a|ar|amos|an) en\b|\btermina en\b|\bdescarg(?:a|ar|amos) en\b/g],
+];
+function segmentar(raw){
+  const t = raw.normalize('NFC').replace(/\s+/g, ' ').trim(), n = sinAcentos(t.toLowerCase());
+  const out = { cliente:'', origen:'', destino:'', carga:'', telefono:'' };
+  if (n.length !== t.length) return out;
+  let ms = [];
+  for (const [campo, re] of MARCAS){ re.lastIndex = 0; let m; while ((m = re.exec(n))){ if (!m[0].length){ re.lastIndex++; continue; } ms.push({ campo, ini:m.index, fin:m.index + m[0].length, txt:m[0] }); } }
+  // Si dos palabras clave se pisan, gana la que empieza antes; si empiezan igual, la más larga.
+  ms.sort((a, b) => a.ini - b.ini || (b.fin - b.ini) - (a.fin - a.ini));
+  const marcas = []; let hasta = -1;
+  for (const m of ms) if (m.ini >= hasta){ marcas.push(m); hasta = m.fin; }
+  const limpiar = s => {
+    s = s.replace(/^[\s,:;.\-]+/, '').replace(/^(?:es|son|de|en|a la|al|la|el)\s+(?=\S)/i, m => /^(?:la|el)\s/i.test(m) ? m : '');
+    let prev; do { prev = s; s = s.replace(/[\s,;:.]+$/, '').replace(/\s+(?:y|e|pero|entonces|que|con|o|mas|más|bueno|eh|este|aprox|aproximadamente)$/i, ''); } while (s !== prev);
+    return s.trim();
+  };
+  marcas.forEach((m, i) => {
+    const seg = limpiar(t.slice(m.fin, i + 1 < marcas.length ? marcas[i + 1].ini : t.length));
+    if (!seg) return;
+    if (m.campo === 'cliente' && !out.cliente && !/\d{3}/.test(seg)){
+      out.cliente = capPal(seg.split(/\s+/).slice(0, 4).join(' '));
+    } else if (m.campo === 'carga'){
+      const verbo = (m.txt.match(/llevar|trasladar|mover|transportar|cargar|retirar|buscar/) || [''])[0];
+      out.carga = (out.carga ? out.carga + '. ' : '') + cap((verbo ? verbo + ' ' : '') + seg);
+    } else if (m.campo === 'origen' && !out.origen){
+      out.origen = separarLugar(seg).dir;
+    } else if (m.campo === 'destino' && !out.destino){
+      out.destino = separarLugar(seg).dir;
+    } else if (m.campo === 'tel' && !out.telefono){
+      const d = seg.replace(/\D/g, ''); if (d.length >= 8) out.telefono = /^9\d{8}$/.test(d) ? '+56' + d : d;
+    }
+  });
+  return out;
+}
+
+function interpretarFrase(raw){
+  const r = { tipo:'', origen:'', destino:'', cliente:'', telefono:'', fecha:hoy(), hora:'', franja:'', notas:'', detectado:[] };
+  const t = ' ' + raw.replace(/\s+/g,' ').trim() + ' ';
+  let n = sinAcentos(t.toLowerCase());
+  n = n.replace(/\b(las|la|a la|a las) (una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)\b/g, (m,a,w) => `${a} ${NUMS[w]}`);
+
+  // Tipo de servicio
+  if (/mudanza/.test(n)) r.tipo = 'mudanza';
+  else if (/\b(envio|enviar|encomienda|despacho|terminal|transporte|courier|starken|chilexpress|blue ?express|pullman|turbus)\b/.test(n)) r.tipo = 'envio';
+  else if (/\b(flete|traslado|acarreo)/.test(n)) r.tipo = 'flete';
+
+  // Franja (mañana / tarde / final de jornada)
+  if (/(en|por|de|para) la manana|esta manana|temprano/.test(n)) r.franja = 'manana';
+  if (/(en|por|de|para) la tarde|esta tarde/.test(n)) r.franja = 'tarde';
+  if (/final de (la )?jornada|fin de (la )?jornada|final del dia|fin del dia|ultima hora|al cierre|antes de cerrar|al final/.test(n)) r.franja = 'cierre';
+
+  // Fecha
+  const sinFranja = n.replace(/(en|por|de|para) la manana|esta manana/g, ' ');
+  const dias = ['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
+  if (/pasado manana/.test(sinFranja)) r.fecha = masDias(2);
+  else if (/\bmanana\b/.test(sinFranja)) r.fecha = masDias(1);
+  else dias.forEach((d, i) => { if (new RegExp('\\b(el )?' + d + '\\b').test(n)) { const dif = (i - new Date().getDay() + 7) % 7 || 7; r.fecha = masDias(dif); } });
+
+  // Hora
+  if (/medio ?dia/.test(n)) r.hora = '12:00';
+  const reH = [
+    /(?:a las|a la|para las|tipo|como a las|cerca de las|antes de las|despues de las)\s+(\d{1,2})(?:[:.h](\d{2}))?(?:\s*y\s*(media|cuarto))?\s*(a\.?\s?m\.?(?![a-z])|p\.?\s?m\.?(?![a-z])|hrs?\b|horas\b)?(?:\s*de la (manana|tarde|noche))?/,
+    /\b(\d{1,2})(?:[:.](\d{2}))?()\s*(a\.?\s?m\.?(?![a-z])|p\.?\s?m\.?(?![a-z])|hrs\b|horas\b)()/,
+    /\b([01]?\d|2[0-3]):([0-5]\d)()()()/,
+  ];
+  for (const re of reH){
+    const m = n.match(re); if (!m) continue;
+    let h = +m[1]; const mi = m[2] ? +m[2] : (m[3] === 'media' ? 30 : m[3] === 'cuarto' ? 15 : 0);
+    const suf = (m[4] || '').replace(/\W/g,''), parte = m[5] || '';
+    const pm = suf[0] === 'p' || parte === 'tarde' || parte === 'noche' || r.franja === 'tarde' || r.franja === 'cierre';
+    const am = suf[0] === 'a' && suf !== 'horas' || parte === 'manana';
+    if (pm && h < 12) h += 12;
+    else if (!am && h >= 1 && h <= 7) h += 12;  // jornada laboral: "a las 3" = 15:00
+    if (h > 23 || mi > 59) continue;
+    r.hora = `${pad(h)}:${pad(mi)}`; break;
+  }
+
+  // Teléfono
+  let tel = t.match(/(\+?\s?56[\s-]?)?9(?:[\s-]?\d){8}\b/);
+  if (tel) r.telefono = tel[0].replace(/[^\d+]/g,'');
+  else { const m = n.match(/(?:telefono|numero|fono|celular|whatsapp)\D{0,12}((?:\d[\s-]?){8,12})/); if (m) r.telefono = m[1].replace(/\D/g,''); }
+  if (/^9\d{8}$/.test(r.telefono)) r.telefono = '+56' + r.telefono;
+  else if (/^569\d{8}$/.test(r.telefono)) r.telefono = '+' + r.telefono;
+
+  // Nombre del cliente
+  const L = '[A-Za-zÁÉÍÓÚÑáéíóúñü]+';
+  const NO = '(?!(?:y|de|del|en|a|para|el|la|su|que|con|telefono|teléfono|numero|número|fono|desde|hasta|es|va|tiene)\\b)';
+  const mN = t.match(new RegExp('(?:se llama|el cliente es|la clienta es|cliente|clienta|a nombre de|nombre es|nombre|preguntar por|hablar con|contacto es|el señor|la señora|señor|señora|don|doña)\\s+' + NO + '(' + L + '(?:\\s+' + NO + L + ')?)', 'i'));
+  if (mN) r.cliente = capPal(mN[1]);
+
+  // Origen y destino
+  const STOP = '(?=\\s+(?:a las|a la \\d|para las|para hoy|para mañana|para el|hoy|mañana|pasado|en la tarde|por la tarde|en la mañana|por la mañana|al final|se llama|el cliente|la clienta|cliente|clienta|nombre|a nombre|teléfono|telefono|número|numero|fono|celular|whatsapp|contacto|preguntar|es una|es un|tipo|hora|y se|y el|y la|y tengo|y hay|y debo|y necesito|y después|y despues|y luego|tengo que|hay que|debo|aprox|aproximadamente|como a las|tipo a las)\\b|[,.;]|\\s*$)';
+
+  // "llevar 1 inversor 2 baterías a Ayudelec Viña" → carga a la descripción, empresa al cliente, comuna al destino
+  const VERBO = '(llevar|lleva|llevo|llevamos|entregar|entrega|dejar|deja|trasladar|mover|enviar|mandar|despachar|transportar|subir|bajar|retirar|buscar|recoger)';
+  const mV = t.match(new RegExp('\\b' + VERBO + '\\s+(.+?)\\s+(?:a|al|hasta|hacia|en)\\s+(.+?)' + STOP, 'i'));
+  if (mV && !/^(la|las|el|los)$/i.test(mV[2].trim()) && !/^(a|al|en)\s/i.test(mV[2].trim())){
+    const verbo = mV[1].toLowerCase(), esRetiro = /retirar|buscar|recoger/.test(verbo);
+    let carga = mV[2].trim(), lugar = mV[3].trim(), origen = '';
+    const mDe = carga.match(/^(.*?)\s+(?:desde|de)\s+(.+)$/i);   // "cajas de Maipú" → origen Maipú
+    if (mDe && (/\d/.test(mDe[2]) || buscarComuna(mDe[2]).comuna && !buscarComuna(mDe[2]).resto)){ carga = mDe[1]; origen = mDe[2]; }
+    r.notas = cap(`${verbo} ${carga}`);
+    const lc = separarLugar(lugar);
+    if (lc.empresa && !r.cliente) r.cliente = lc.empresa;
+    if (esRetiro) r.origen = lc.dir; else { r.destino = lc.dir; if (origen) r.origen = limpiarDir(origen); }
+  }
+
+  const pats = [
+    new RegExp('\\bdesde\\s+(.+?)\\s+(?:hasta|hacia|a)\\s+(.+?)' + STOP, 'i'),
+    new RegExp('\\b(?:origen|retiro en|retirar en|recoger en|buscar en|cargar en|sale de)\\s+(.+?)\\s+(?:y\\s+)?(?:destino|entrega en|entregar en|llevar a|llevarlo a|llevarla a|dejar en|dejarlo en|descargar en|hasta|a)\\s+(.+?)' + STOP, 'i'),
+    new RegExp('\\bde\\s+((?:(?!\\bde\\b|\\ba las\\b|\\bla tarde\\b|\\bla mañana\\b).)+?)\\s+(?:a|hasta|hacia|al)\\s+(.+?)' + STOP, 'i'),
+  ];
+  if (!r.origen && !r.destino) for (const re of pats){
+    const m = t.match(re);
+    if (m && !/^\d{1,2}$/.test(m[1].trim())){
+      r.origen = limpiarDir(m[1]);
+      const lc = separarLugar(m[2]); r.destino = lc.dir;
+      if (lc.empresa && !r.cliente) r.cliente = lc.empresa;
+      break;
+    }
+  }
+  if (!r.origen && !r.destino){
+    const m = t.match(new RegExp('\\b(?:direcci[oó]n(?: es)?|queda en|ubicad[oa] en|retiro en|retirar en|ir a)\\s+(.+?)' + STOP, 'i'));
+    if (m){ const lc = separarLugar(m[1]); r.origen = lc.dir; if (lc.empresa && !r.cliente) r.cliente = lc.empresa; }
+  }
+  if (!r.destino){
+    const m = t.match(new RegExp('\\b(?:a la |al |en la |en el )?(terminal|bodega|agencia|sucursal)\\s+(.+?)' + STOP, 'i'));
+    if (m) r.destino = cap(m[1].toLowerCase()) + ' ' + limpiarDir(m[2]);
+  }
+  ['tipo','hora','cliente','origen','destino','telefono','fecha','notas'].forEach(k => { if (r[k] && !(k === 'fecha' && r[k] === hoy())) r.detectado.push(k); });
+  if (r.franja) r.detectado.push('franja');
+  if (!r.tipo) r.tipo = 'flete';
+  return r;
+}
+function limpiarDir(x){ return cap(x.trim().replace(/\s+y$/i,'').replace(/[,.;]+$/,'')); }
+
+// Comunas y ciudades frecuentes (para separar "Ayudelec Viña" en empresa + comuna).
+const COMUNAS = {
+  'vina del mar':'Viña del Mar','vina':'Viña del Mar','valparaiso':'Valparaíso','valpo':'Valparaíso','quilpue':'Quilpué','villa alemana':'Villa Alemana',
+  'concon':'Concón','con con':'Concón','quillota':'Quillota','la calera':'La Calera','limache':'Limache','olmue':'Olmué','san antonio':'San Antonio',
+  'casablanca':'Casablanca','los andes':'Los Andes','san felipe':'San Felipe','reñaca':'Reñaca','renaca':'Reñaca','placilla':'Placilla',
+  'santiago':'Santiago','santiago centro':'Santiago Centro','providencia':'Providencia','las condes':'Las Condes','vitacura':'Vitacura','lo barnechea':'Lo Barnechea',
+  'la reina':'La Reina','nunoa':'Ñuñoa','penalolen':'Peñalolén','la florida':'La Florida','puente alto':'Puente Alto','maipu':'Maipú','pudahuel':'Pudahuel',
+  'cerrillos':'Cerrillos','estacion central':'Estación Central','quinta normal':'Quinta Normal','lo prado':'Lo Prado','cerro navia':'Cerro Navia','renca':'Renca',
+  'quilicura':'Quilicura','huechuraba':'Huechuraba','conchali':'Conchalí','independencia':'Independencia','recoleta':'Recoleta','san miguel':'San Miguel',
+  'san joaquin':'San Joaquín','macul':'Macul','la granja':'La Granja','la cisterna':'La Cisterna','el bosque':'El Bosque','lo espejo':'Lo Espejo',
+  'pedro aguirre cerda':'Pedro Aguirre Cerda','san ramon':'San Ramón','la pintana':'La Pintana','san bernardo':'San Bernardo','buin':'Buin','paine':'Paine',
+  'colina':'Colina','lampa':'Lampa','talagante':'Talagante','penaflor':'Peñaflor','padre hurtado':'Padre Hurtado','melipilla':'Melipilla','pirque':'Pirque',
+  'rancagua':'Rancagua','talca':'Talca','concepcion':'Concepción','la serena':'La Serena','coquimbo':'Coquimbo','temuco':'Temuco','antofagasta':'Antofagasta',
+};
+const COMUNAS_ORD = Object.keys(COMUNAS).sort((a, b) => b.length - a.length);
+// Busca una comuna al final del texto: devuelve { resto, comuna }.
+function buscarComuna(txt){
+  const n = sinAcentos(txt.toLowerCase()).replace(/\s+/g, ' ').trim();
+  for (const c of COMUNAS_ORD){
+    if (n === c) return { resto:'', comuna:COMUNAS[c] };
+    if (n.endsWith(' ' + c)) return { resto:txt.trim().slice(0, txt.trim().length - c.length).replace(/[\s,]+(en|de)?$/i, '').trim(), comuna:COMUNAS[c] };
+  }
+  return { resto:txt.trim(), comuna:'' };
+}
+const CALLE = /^(av|avda|avenida|calle|pasaje|psje|camino|ruta|villa|poblaci[oó]n|condominio|block|depto|los|las|el|la|san|santa|general|pje)\b/i;
+// "Ayudelec Viña" → empresa Ayudelec, dirección Viña del Mar. "Pajaritos 1234 Maipú" → dirección completa.
+function separarLugar(txt){
+  const x = limpiarDir(txt), { resto, comuna } = buscarComuna(x);
+  if (!comuna) return { dir:x, empresa:'' };
+  if (!resto) return { dir:comuna, empresa:'' };
+  if (/\d/.test(resto) || CALLE.test(resto)) return { dir:`${cap(resto)}, ${comuna}`, empresa:'' };
+  return { dir:comuna, empresa:capPal(resto) };
+}
+
+// ---------- Voz: hablar ----------
+let vozES = null;
+function elegirVoz(){ const vs = speechSynthesis.getVoices(); vozES = vs.find(v => /es[-_]CL/i.test(v.lang)) || vs.find(v => /es[-_](419|US|MX|AR)/i.test(v.lang)) || vs.find(v => /^es/i.test(v.lang)) || null; }
+if ('speechSynthesis' in window){ elegirVoz(); speechSynthesis.onvoiceschanged = elegirVoz; }
+function hablar(txt){
+  if (!CFG.voz) return;
+  if (NAT){ try{ NAT.hablar(txt); }catch(e){} return; }
+  if (!('speechSynthesis' in window)) return;
+  try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'es-CL'; if (vozES) u.voice = vozES; u.rate = 1.02; speechSynthesis.speak(u); }catch(e){}
+}
+function beep(){
+  try{
+    const C = window.AudioContext || window.webkitAudioContext; const ac = new C();
+    [0, .18].forEach(t => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 880;
+      g.gain.setValueAtTime(.0001, ac.currentTime + t); g.gain.exponentialRampToValueAtTime(.3, ac.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + t + .15);
+      o.connect(g).connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + .16); });
+  }catch(e){}
+  if (navigator.vibrate) navigator.vibrate([250,120,250]);
+}
+
+// ---------- Notificaciones ----------
+let swReg = null;
+async function notificar(titulo, cuerpo, tag, sid){
+  if (NAT){ try{ NAT.notificar(titulo, cuerpo, tag || 'mf'); }catch(e){} return; }
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const op = { body:cuerpo, tag:tag || 'mf', renotify:true, icon:'icons/icon-192.png', badge:'icons/icon-192.png', vibrate:[250,120,250], requireInteraction:true, data:{ sid } };
+  try{ if (swReg) await swReg.showNotification(titulo, op); else new Notification(titulo, op); }catch(e){}
+}
+function avisar(titulo, cuerpo, sid, opts = {}){
+  if (opts.beep !== false) beep();
+  if (opts.voz !== false) hablar(opts.dicho || `${titulo}. ${cuerpo}`);
+  if (document.hidden || opts.siempreNotif) notificar(titulo, cuerpo, 'mf-' + (sid || 'x'), sid);
+}
+
+// ---------- Toast ----------
+let toastT;
+function toast(msg){
+  document.querySelectorAll('.toast').forEach(e => e.remove()); clearTimeout(toastT);
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg; document.body.appendChild(d);
+  toastT = setTimeout(() => d.remove(), 3200);
+}
+
+// ---------- Modales (uno a la vez, con cola) ----------
+const cola = []; let modalActual = null;
+function abrirModal(key, html, montar, opts = {}){
+  if (modalActual && modalActual.key === key) return;
+  if (cola.some(m => m.key === key)) return;
+  const m = { key, html, montar, opts };
+  if (opts.urgente && modalActual) cola.unshift(m); else cola.push(m);
+  if (!modalActual) siguienteModal();
+}
+function siguienteModal(){
+  const root = $('#modalRoot'); root.innerHTML = ''; modalActual = cola.shift() || null;
+  if (!modalActual) return;
+  const ov = document.createElement('div'); ov.className = 'overlay';
+  ov.innerHTML = `<div class="sheet" role="dialog"><div class="grab"></div>${modalActual.html}</div>`;
+  if (!modalActual.opts.fijo) ov.addEventListener('click', e => { if (e.target === ov) cerrarModal(); });
+  root.appendChild(ov);
+  modalActual.montar && modalActual.montar(ov.querySelector('.sheet'));
+}
+function cerrarModal(){ cortarDictado(); modalActual = null; siguienteModal(); }
+
+// Confirmación con el estilo de la app (en vez del aviso del navegador). Muestra qué servicio se afecta.
+function resumenServicio(s){
+  const cuando = s.estado === 'finalizado' && s.fin
+    ? `Terminado el ${new Date(s.fin).toLocaleDateString('es-CL', { day:'numeric', month:'short' })} · ${horaTxt(s.fin)}`
+    : `${fechaLarga(s.fecha)} · ${cuandoTxt(s)}`;
+  return `<div style="text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:4px">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tipoTag(s)}<span style="color:var(--muted);font-size:13px">${esc(cuando)}</span></div>
+    <div style="font-weight:700;margin-top:8px">${esc(s.cliente || 'Cliente sin nombre')}${s.telefono ? ` <span style="color:var(--muted);font-weight:500">· ${esc(s.telefono)}</span>` : ''}</div>
+    ${rutaHtml(s)}${s.notas ? `<div style="margin-top:8px;color:var(--muted);font-size:14px">📦 ${esc(s.notas)}</div>` : ''}</div>`;
+}
+function confirmar({ icono = '⚠️', titulo, texto = '', servicio = null, si = 'Confirmar', no = 'Volver', peligro = false }, alAceptar, alVolver){
+  abrirModal('confirmar:' + uid(), `<div class="prompt"><div class="big-ico" style="font-size:32px;${peligro ? 'background:var(--danger-soft)' : ''}">${icono}</div>
+      <h3>${titulo}</h3>${texto ? `<p class="sub">${texto}</p>` : ''}</div>
+    ${servicio ? resumenServicio(servicio) : ''}
+    <div class="btns"><button class="btn ghost" data-x="no">${no}</button><button class="btn ${peligro ? 'rojo' : 'primary'}" data-x="si">${si}</button></div>`,
+  el => {
+    el.querySelector('[data-x=no]').onclick = () => { cerrarModal(); if (alVolver) alVolver(); };
+    el.querySelector('[data-x=si]').onclick = () => { cerrarModal(); alAceptar(); };
+  }, { urgente:true });
+}
+function cerrarModalesDe(sid){ for (let i = cola.length - 1; i >= 0; i--) if (cola[i].key.endsWith(':' + sid)) cola.splice(i,1); }
+
+// ---------- Render ----------
+function tipoTag(s){ return `<span class="tipo">${IC[s.tipo] || IC.flete}${TIPOS[s.tipo] || 'Flete'}</span>`; }
+function rutaHtml(s){
+  if (!s.origen && !s.destino) return '';
+  if (!s.destino) return `<div class="route"><i class="b"></i><span>${esc(s.origen)}</span></div>`;
+  if (!s.origen) return `<div class="route"><i class="b"></i><span>${esc(s.destino)}</span></div>`;
+  return `<div class="route"><i class="a"></i><span>${esc(s.origen || '—')}</span><i class="ln"></i><span></span><i class="b"></i><span>${esc(s.destino)}</span></div>`;
+}
+function tarjeta(s, done){
+  const p = done ? { k:'', t:'' } : prioridad(s);
+  const fechaX = (!done && s.fecha !== hoy()) ? ` · ${fechaLarga(s.fecha)}` : '';
+  return `<button class="svc p-${p.k} ${done ? 'done' : ''}" data-open="${s.id}">
+    <span class="check" data-check="${s.id}">${IC.check}</span>
+    <span class="body">
+      <span class="top"><span class="time">${esc(done ? horaTxt(s.fin) : cuandoTxt(s))}</span>${tipoTag(s)}${p.t ? `<span class="pill prio">${p.t}</span>` : ''}${choferTag(s)}</span>
+      <div class="title">${esc(s.cliente || 'Cliente sin nombre')}${fechaX}</div>
+      ${rutaHtml(s)}
+      ${s.notas ? `<span class="meta">📦 ${esc(s.notas)}</span>` : ''}
+      ${!done && faltantes(s).includes('dirección') ? `<span class="meta" style="color:var(--orange2)">✏️ Falta la dirección · toca para completar</span>` : ''}
+    </span></button>`;
+}
+
+function renderPlan(){
+  const h = hoy();
+  const d = new Date();
+  $('#dayTitle').textContent = cap(d.toLocaleDateString('es-CL', { weekday:'long', day:'numeric', month:'long' }));
+  const plan = planHoy(), fut = futuros();
+  const hechos = S.filter(s => s.estado === 'finalizado' && s.fin && ymd(new Date(s.fin)) === h).sort((a,b) => b.fin - a.fin);
+  const total = plan.length + hechos.length;
+  $('#daySub').textContent = total ? `${hechos.length} de ${total} servicios listos${CFG.conductor ? ' · ' + CFG.conductor : ''}` : 'Sin servicios para hoy';
+  $('#progBar').style.width = total ? (hechos.length / total * 100) + '%' : '0';
+
+  if (esJefe()){
+    // Panel del jefe: resumen por chofer y todos los servicios en la lista.
+    $('#daySub').textContent = `${hechos.length} de ${total} servicios finalizados · Panel de ${CFG.conductor || 'jefe'}`;
+    const grupos = [...CFG.choferes, ''].map(c => {
+      const pend = plan.filter(s => c ? mismoNombre(s.chofer, c) : !s.chofer).length;
+      const listos = hechos.filter(s => c ? (mismoNombre(s.chofer, c) || mismoNombre(s.terminadoPor, c)) : !s.chofer && !s.terminadoPor).length;
+      return { c, pend, listos };
+    });
+    $('#nowBox').innerHTML = `<div class="stats" style="margin-top:16px;grid-template-columns:repeat(${grupos.length},1fr)">${grupos.map(g => `<div class="stat"><b>${g.pend}</b><span>${g.c ? '👤 ' + esc(g.c) : '👥 Sin asignar'}</span><span style="display:block;color:var(--ok)">✓ ${g.listos} hoy</span></div>`).join('')}</div>
+      <button class="btn primary" id="jefeNuevo" style="width:100%;margin-top:12px">+ Agendar servicio y asignar chofer</button>
+      ${canalSync() ? '' : '<div class="det-note" style="margin-top:12px">Conéctate al equipo en Ajustes → Sincronización (“Tengo un código”) para enviar los servicios a los choferes.</div>'}`;
+    $('#jefeNuevo').onclick = () => abrirForm(null, null);
+    $('#cntPend').textContent = plan.length;
+    $('#listPend').innerHTML = plan.length ? plan.map(s => tarjeta(s)).join('') : `<div class="empty" style="padding:18px">No hay servicios pendientes para hoy.</div>`;
+    $('#futBox').innerHTML = fut.length ? `<h2 class="sec">Próximos días <span class="count">${fut.length}</span></h2><div class="list">${fut.map(s => tarjeta(s)).join('')}</div>` : '';
+    $('#doneBox').innerHTML = hechos.length ? `<h2 class="sec">Finalizados hoy <span class="count">${hechos.length}</span></h2><div class="list">${hechos.map(s => tarjeta(s, true)).join('')}</div>` : '';
+    return;
+  }
+
+  const f = plan[0];
+  $('#nowBox').innerHTML = f ? tarjetaAhora(f) : `<div class="empty" style="margin-top:16px">${IC.truck}<b>Todo al día</b>Toca <b style="display:inline;color:var(--orange)">Dictar</b> cuando tu jefe te pase un servicio.</div>`;
+  if (f) montarAhora(f);
+
+  const resto = plan.slice(1);
+  $('#cntPend').textContent = resto.length;
+  $('#listPend').innerHTML = resto.length ? resto.map(s => tarjeta(s)).join('') : `<div class="empty" style="padding:18px">No hay más pendientes para hoy.</div>`;
+  $('#futBox').innerHTML = fut.length ? `<h2 class="sec">Próximos días <span class="count">${fut.length}</span></h2><div class="list">${fut.map(s => tarjeta(s)).join('')}</div>` : '';
+  const eq = delEquipo();
+  $('#futBox').innerHTML += eq.length ? `<h2 class="sec">Del equipo <span class="count">${eq.length}</span></h2><div class="list">${eq.map(s => tarjeta(s)).join('')}</div>` : '';
+  $('#doneBox').innerHTML = hechos.length ? `<h2 class="sec">Terminados hoy <span class="count">${hechos.length}</span></h2><div class="list">${hechos.map(s => tarjeta(s, true)).join('')}</div>` : '';
+  actualizarWidget();
+}
+
+function tarjetaAhora(s){
+  const p = prioridad(s);
+  let lbl = 'Siguiente servicio', cuerpo = '', acts = '';
+  const L = llegada(s);
+  const nav = L.dir ? `<button class="btn" data-act="navegar">${IC.nav}Navegar</button>` : '';
+  const falta = faltantes(s);
+  const completar = falta.length ? `<button class="btn wide" data-act="completar" style="border-style:dashed;color:var(--orange2)">✏️ Completar: ${falta.join(', ')}</button>` : '';
+  const et = etapaActual(s), E = ETAPA[et], dos = etapasDe(s).length > 1;
+  const aDonde = dos ? `<div class="timer-sub" style="margin-top:6px">${E.ico} ${cap(E.lugar)}: <b style="color:var(--text)">${esc(L.dir || '—')}</b></div>` : '';
+  if (s.estado === 'pendiente'){
+    const dm = (tsDe(s) - Date.now()) / 60000;
+    cuerpo = `<div class="timer-sub" style="margin-top:10px">${s.hora || s.franja ? (dm >= 0 ? `Empieza en <b style="color:var(--text)">${durTxt(dm)}</b>` : `<b style="color:#ff8a80">Atrasado ${durTxt(-dm)}</b>`) : 'Sin hora definida'} · ${esc(cuandoTxt(s))}</div>`;
+    acts = `<button class="btn primary" data-act="camino">${IC.truck}Voy en camino</button>${nav || ''}<button class="btn ${nav ? 'wide' : ''}" data-act="llegue">${IC.pin}Ya llegué</button>`;
+  } else if (s.estado === 'en_camino'){
+    lbl = estadoTxt(s); cuerpo = `${aDonde}<div class="timer-sub" style="margin-top:8px">Te aviso cuando el GPS detecte que llegaste${L.geo ? '' : ' (dirección no ubicada en el mapa: marca “Ya llegué”)'}.</div>`;
+    acts = `<button class="btn primary" data-act="llegue">${IC.pin}Ya llegué</button>${nav || '<span></span>'}<button class="btn ghost wide" data-act="pausar" style="color:var(--muted)">↩️ Dejar pendiente (no lo voy a hacer ahora)</button>`;
+  } else if (s.estado === 'en_sitio'){
+    lbl = estadoTxt(s); cuerpo = `${aDonde}<div class="timer-sub" style="margin-top:8px">Llegaste a las ${horaTxt(s['llegada_' + et] || s.llegada)}.</div>`;
+    acts = `<button class="btn primary wide" data-act="empezar">${IC.play}${dos ? `Empezar a ${E.inf}` : 'Empezar servicio'}</button><button class="btn ghost wide" data-act="pausar" style="color:var(--muted)">↩️ Dejar pendiente (no lo voy a hacer ahora)</button>`;
+  } else if (s.estado === 'en_curso'){
+    lbl = estadoTxt(s);
+    cuerpo = `${aDonde}<div class="timer" id="nowTimer">--:--</div><div class="timer-sub">Inició ${horaTxt(s['inicio_' + et] || s.inicio)} · fin estimado ${horaTxt(s.finEstimado)}</div>`;
+    acts = `<button class="btn ok" data-act="termine">${IC.check}${et === 'carga' ? 'Terminé de cargar' : 'Terminé'}</button><button class="btn" data-act="ajustar">${IC.clock}Ajustar tiempo</button>${nav ? nav.replace('class="btn"', 'class="btn wide"') : ''}<button class="btn ghost wide" data-act="pausar" style="color:var(--muted)">↩️ Dejar pendiente (no lo voy a hacer ahora)</button>`;
+  } else if (s.estado === 'cargado'){
+    lbl = 'Cargado ✓ · falta descargar';
+    cuerpo = `<div class="timer-sub" style="margin-top:10px">📦 Cargaste a las ${horaTxt(s.cargadoEn)}. Ahora: 🏁 descargar en <b style="color:var(--text)">${esc(puntoEtapa(s, 'descarga').dir || '—')}</b></div>`;
+    acts = `<button class="btn primary wide" data-act="camino">${IC.truck}Voy en camino a descargar</button>${nav ? nav.replace('class="btn"', 'class="btn wide"') : ''}<button class="btn ghost wide" data-act="pausar" style="color:var(--muted)">↩️ Dejar pendiente (no lo voy a hacer ahora)</button>`;
+  }
+  return `<div class="now" data-open="${s.id}">
+    <div class="lbl"><span class="pulse"></span>${lbl}<span style="flex:1"></span>${tipoTag(s)}${p.k === 'activo' ? '' : `<span class="pill prio p-${p.k}">${p.t}</span>`}</div>
+    <h3>${esc(s.cliente || 'Cliente sin nombre')}</h3>
+    ${rutaHtml(s)}${s.notas ? `<div class="meta" style="margin-top:8px;color:var(--muted);font-size:14px">📦 ${esc(s.notas)}</div>` : ''}${cuerpo}
+    <div class="actions">${acts}${completar}</div></div>`;
+}
+// Punto donde hay que llegar ahora: el de la etapa en curso (origen para cargar, destino para descargar).
+function llegada(s){ return puntoEtapa(s, etapaActual(s)); }
+// Navegar: pregunta origen o destino (si hay ambos) y luego Waze o Google Maps.
+function navegar(s){
+  const pts = [];
+  if (s.origen) pts.push({ k:'Origen · Desde', dir:s.origen, geo:s.origenGeo });
+  if (s.destino) pts.push({ k:'Destino · Hasta', dir:s.destino, geo:s.destinoGeo });
+  if (!pts.length){ toast('Este servicio no tiene dirección: agrégala'); abrirForm(s.id); return; }
+  if (pts.length === 1){ elegirApp(pts[0]); return; }
+  abrirModal('nav1:' + s.id, `<div class="prompt"><div class="big-ico">${IC.nav}</div><h3>¿A dónde vas?</h3>
+      <p class="sub">${TIPOS[s.tipo]} · ${esc(s.cliente || 'Cliente')}</p></div>
+    <div class="list">${pts.map((p, i) => `<button class="svc" data-i="${i}" style="--pc:${i ? 'var(--orange)' : 'var(--orange2)'}">
+      <span class="check pin">${IC.pin}</span>
+      <span class="body"><span class="pill">${p.k}</span><span class="title" style="white-space:normal">${esc(p.dir)}</span>
+      ${p.geo ? '<span class="meta" style="color:var(--ok)">✓ Ubicada en el mapa</span>' : ''}</span></button>`).join('')}</div>
+    <div class="btns"><button class="btn ghost wide" data-x="no">Cancelar</button></div>`,
+  el => {
+    el.querySelector('[data-x=no]').onclick = cerrarModal;
+    el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { cerrarModal(); elegirApp(pts[+b.dataset.i]); });
+  }, { urgente:true });
+}
+function elegirApp(p, titulo){
+  abrirModal('nav2', `<div class="prompt"><div class="big-ico">${IC.nav}</div><h3>${titulo || '¿Abrir con?'}</h3>
+      <p class="sub">${esc(p.dir)}</p>
+      <div class="btns"><button class="btn" data-x="maps">Google Maps</button><button class="btn primary" data-x="waze">Waze</button>
+      ${titulo ? '<button class="btn ghost wide" data-x="no">Ahora no</button>' : ''}</div></div>`,
+  el => {
+    el.querySelector('[data-x=waze]').onclick = () => { cerrarModal(); abrirExterno(urlWaze(p)); };
+    el.querySelector('[data-x=maps]').onclick = () => { cerrarModal(); abrirExterno(urlMaps(p)); };
+    const no = el.querySelector('[data-x=no]'); if (no) no.onclick = cerrarModal;
+  }, { urgente:true });
+}
+
+// ---------- Buscador de direcciones (sugerencias del mapa, OpenStreetMap / Photon) ----------
+async function sugerirDirecciones(q, signal){
+  if (!navigator.onLine) return [];
+  const sesgo = ultimaPos ? `&lat=${ultimaPos.lat}&lon=${ultimaPos.lon}` : '&lat=-33.2&lon=-71.3';
+  try{
+    const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=7&bbox=-76,-56,-66,-17${sesgo}`, { signal });
+    if (!r.ok) return [];
+    const j = await r.json();
+    const num = (q.match(/\b\d{1,5}\b/g) || []).pop();   // número de casa (el último); si el mapa no lo tiene, se conserva el tuyo
+    const usados = new Set();
+    return (j.features || []).filter(f => (f.properties.countrycode || 'CL') === 'CL').map(f => {
+      const p = f.properties, [lon, lat] = f.geometry.coordinates, esCalle = p.osm_key === 'highway';
+      const baseCalle = p.street || (esCalle ? p.name : '');
+      let calle = baseCalle ? baseCalle + (p.housenumber ? ' ' + p.housenumber : (num ? ' ' + num : '')) : '';
+      const lugar = !esCalle && p.name && p.name !== p.street ? p.name : '';
+      const comuna = p.city || p.district || p.county || p.locality || '';
+      const titulo = lugar || calle;
+      const sub = [lugar && calle ? calle : '', comuna, p.state].filter(Boolean).join(', ');
+      const label = [titulo, lugar && calle ? calle : '', comuna].filter(Boolean).join(', ');
+      return { titulo, sub, label, calle, comuna, region:p.state || '', geo:{ lat, lon } };
+    }).filter(x => x.titulo && !usados.has(x.label) && usados.add(x.label));
+  }catch(e){ return []; }
+}
+// Conecta un campo de dirección con la lista de sugerencias. onSel recibe {label, geo} o null.
+function autocompletar(inp, box, badge, geoInicial, onSel){
+  let t = null, ctrl = null;
+  const marcar = ok => { badge.innerHTML = ok ? '✓ Ubicada en el mapa' : (inp.value.trim().length >= 3 ? '<span style="color:var(--muted)">Elige una sugerencia para ubicarla exacta</span>' : ''); };
+  marcar(!!geoInicial);
+  inp.addEventListener('input', () => {
+    onSel(null); marcar(false); clearTimeout(t);
+    const q = inp.value.trim();
+    if (q.length < 2){ box.innerHTML = ''; return; }
+    t = setTimeout(async () => {
+      if (ctrl) ctrl.abort(); ctrl = new AbortController();
+      // Primero Mis lugares (⭐) que calcen con lo escrito; después el mapa.
+      const nq = normTxt(q);
+      const mios = LUGARES.filter(l => normTxt(l.nombre).includes(nq) || (l.claves || []).some(c => normTxt(c).includes(nq) || nq.includes(normTxt(c))))
+        .map(l => ({ titulo:'⭐ ' + l.nombre, sub:l.dir, label:etiquetaLugar(l), geo:l.geo }));
+      box.innerHTML = '<div class="sug" style="color:var(--muted)">Buscando…</div>';
+      const res = mios.concat(q.length >= 3 ? await sugerirDirecciones(q, ctrl.signal) : []);
+      if (inp.value.trim() !== q) return;
+      box.innerHTML = res.length ? res.map((r, i) => `<button type="button" class="sug" data-i="${i}">${IC.pin}<span><b>${esc(r.titulo)}</b><small>${esc(r.sub)}</small></span></button>`).join('')
+        : '<div class="sug" style="color:var(--muted)">Sin sugerencias: se guardará como la escribiste</div>';
+      box.querySelectorAll('[data-i]').forEach(b => {
+        b.addEventListener('mousedown', e => e.preventDefault());
+        b.onclick = () => { const r = res[+b.dataset.i]; inp.value = r.label; box.innerHTML = ''; onSel({ label:r.label, geo:r.geo }); marcar(true); };
+      });
+    }, 350);
+  });
+  inp.addEventListener('blur', () => setTimeout(() => { box.innerHTML = ''; }, 250));
+  // Ubica sola la dirección dictada: si el mapa encuentra una que coincide, la marca ✓; si no, la deja tal cual.
+  return {
+    async resolver(){
+      const q = inp.value.trim(); if (!q) return;
+      const mio = lugarPorTexto(q) || (lugaresEn(q)[0] || {}).l;
+      if (mio && mio.geo){ inp.value = etiquetaLugar(mio); onSel({ label:inp.value, geo:mio.geo }); marcar(true); return; }
+      if (soloComuna(q)){ badge.innerHTML = '<span style="color:var(--warn)">Solo la comuna · agrega calle y número para ubicarla exacta</span>'; return; }
+      badge.innerHTML = '<span style="color:var(--muted)">🔎 Buscando en el mapa…</span>';
+      const r = await mejorDireccion(q);
+      if (inp.value.trim() !== q) return;   // la editaste mientras buscaba
+      if (r){ inp.value = r.label; onSel({ label:r.label, geo:r.geo }); marcar(true); }
+      else badge.innerHTML = '<span style="color:var(--warn)">No la encontré en el mapa · se guardará como la dictaste</span>';
+    }
+  };
+}
+// Puntaje de qué tan bien calza una sugerencia del mapa con lo dictado (calle, número, comuna).
+function puntajeDireccion(dicho, r){
+  const a = sinAcentos(dicho.toLowerCase());
+  // Calle + nombre del negocio (ej. "Electrocom"): la región no cuenta.
+  const calle = sinAcentos(((r.calle || '') + ' ' + (r.titulo || '')).toLowerCase());
+  const { resto, comuna } = buscarComuna(dicho);
+  const palabras = sinAcentos((resto || dicho).toLowerCase()).split(/[^a-z]+/).filter(w => w.length >= 3 && !/^(avenida|calle|pasaje|camino|numero|villa|poblacion|los|las|del|san)$/.test(w));
+  const calza = palabras.filter(w => calle.includes(w)).length;
+  if (palabras.length && !calza) return -1;                         // la calle tiene que aparecer sí o sí
+  let p = palabras.length ? calza / palabras.length * 10 : 0;
+  const num = (a.match(/\b\d{1,5}\b/g) || []).pop();
+  if (num) p += new RegExp('\\b' + num + '\\b').test(calle) ? 3 : -2;
+  if (comuna){
+    const c = sinAcentos(comuna.toLowerCase()), zona = sinAcentos((r.comuna + ' ' + r.region).toLowerCase());
+    // "Viña" puede venir como "Viña del Mar" o solo con la región: suma si calza, no descarta si no.
+    p += sinAcentos(r.comuna.toLowerCase()).includes(c.split(' ')[0]) ? 4 : (zona.includes(c.split(' ')[0]) ? 1 : -3);
+  }
+  return p;
+}
+// Elige sola la mejor ubicación para lo dictado. Si el primer mapa no la encuentra, prueba con OpenStreetMap/Nominatim.
+async function mejorDireccion(q){
+  if (soloComuna(q)) return null;
+  const res = await sugerirDirecciones(q);
+  const mejor = res.map(r => ({ r, p:puntajeDireccion(q, r) })).filter(x => x.p >= 6).sort((x, y) => y.p - x.p)[0];
+  if (mejor){
+    const r = mejor.r;
+    // Si se buscó un negocio por su nombre, se conserva el nombre; si no, dirección limpia (calle y comuna).
+    const porNombre = r.titulo && r.calle && r.titulo !== r.calle && normTxt(q).split(' ').some(w => w.length >= 3 && normTxt(r.titulo).includes(w) && !normTxt(r.calle).includes(w));
+    if (porNombre) return Object.assign({}, r, { label:[r.titulo, r.calle, r.comuna].filter(Boolean).join(', ') });
+    return r.calle ? Object.assign({}, r, { label:[r.calle, r.comuna].filter(Boolean).join(', ') }) : r;
+  }
+  const geo = await geocodificar(q);
+  return geo ? { label:q, sub:'', geo } : null;
+}
+
+function faltantes(s){
+  const f = [];
+  if (!s.origen && !s.destino) f.push('dirección');
+  if (!s.cliente) f.push('cliente');
+  if (!s.telefono) f.push('teléfono');
+  if (!s.hora && !s.franja) f.push('hora');
+  return f;
+}
+// Candado: cuando aparece un servicio nuevo en la tarjeta principal (p. ej. al terminar el anterior),
+// sus botones quedan bloqueados 1,5 s para que un toque apurado no lo inicie por error.
+let focoId = null, focoDesde = 0;
+function montarAhora(s){
+  const box = $('#nowBox .now'); if (!box) return;
+  const key = s.id + ':' + s.estado;
+  if (key !== focoId){
+    const cambioServicio = !focoId || focoId.split(':')[0] !== s.id;
+    focoId = key; focoDesde = cambioServicio ? Date.now() : 0;
+  }
+  const bloqueo = focoDesde + 1500 - Date.now();
+  if (bloqueo > 0){
+    box.classList.add('bloqueada');
+    setTimeout(() => box.classList.remove('bloqueada'), bloqueo);
+  }
+  box.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    if (Date.now() < focoDesde + 1500) return;
+    const a = b.dataset.act;
+    if (a === 'pausar'){ volverAPendiente(s); return; }
+    if (a === 'camino'){ marcarCamino(s, s.estado === 'cargado' ? 'descarga' : null); }
+    if (a === 'llegue'){ marcarLlegada(s); }
+    if (a === 'empezar'){ pedirEstimado(s, 'inicio'); }
+    if (a === 'termine'){ if (etapaActual(s) === 'carga') terminarCarga(s); else pedirCierre(s); }
+    if (a === 'ajustar'){ pedirEstimado(s, 'resto'); }
+    if (a === 'completar'){ abrirForm(s.id); }
+    if (a === 'navegar'){ navegar(s); }
+  }));
+  box.querySelectorAll('a').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
+}
+function actualizarTimer(){
+  const el = $('#nowTimer'); const f = enFoco();
+  if (!el || !f || f.estado !== 'en_curso') return;
+  const ms = f.finEstimado - Date.now(), a = Math.abs(ms);
+  const h = Math.floor(a / 3600000), m = Math.floor(a % 3600000 / 60000), sg = Math.floor(a % 60000 / 1000);
+  el.textContent = (ms < 0 ? '+' : '') + (h ? `${h}:${pad(m)}:${pad(sg)}` : `${pad(m)}:${pad(sg)}`);
+  el.classList.toggle('over', ms < 0);
+}
+
+function render(){ renderPlan(); if ($('#v-hist').classList.contains('active')) renderHist(); }
+
+// ---------- Flujo del servicio ----------
+// "Voy en camino": si el servicio tiene origen y destino, pregunta si vas a cargar o a descargar.
+function marcarCamino(s, etapa){
+  const etapas = etapasDe(s);
+  if (!etapa && etapas.length > 1){ elegirEtapa(s); return; }
+  etapa = etapa || etapas[0];
+  s.etapa = etapa; s.estado = 'en_camino'; s.avisos = s.avisos || {}; s.avisos.llegSnooze = 0; s.avisos.inicioSnooze = 0;
+  guardar(); render(); iniciarGps();
+  const p = puntoEtapa(s, etapa), E = ETAPA[etapa];
+  toast(`En camino ${etapas.length > 1 ? E.ir : ''} · te aviso al llegar`);
+  if (p.dir) elegirApp(p, `¿Abrir el mapa para ir ${etapas.length > 1 ? E.ir : 'al sitio'}?`);
+}
+function elegirEtapa(s){
+  const op = etapasDe(s).map(et => ({ et, E:ETAPA[et], p:puntoEtapa(s, et), hecha:et === 'carga' && !!s.cargadoEn }));
+  const sugerida = etapaActual(s);
+  abrirModal('etapa:' + s.id, `<div class="prompt"><div class="big-ico">${IC.truck}</div><h3>¿A dónde vas en camino?</h3>
+      <p class="sub">${TIPOS[s.tipo]} · ${esc(s.cliente || 'Cliente')}</p></div>
+    <div class="list">${op.map(o => `<button class="svc" data-et="${o.et}" style="--pc:${o.et === sugerida ? 'var(--orange)' : 'var(--dim)'}">
+      <span class="check pin" style="font-size:18px">${o.E.ico}</span>
+      <span class="body"><span class="pill" style="${o.et === sugerida ? 'background:var(--orange-soft);color:var(--orange2)' : ''}">${o.E.ir.toUpperCase()} · ${o.E.lugar}</span>
+      <span class="title" style="white-space:normal">${esc(o.p.dir || '—')}</span>
+      ${o.hecha ? '<span class="meta" style="color:var(--ok)">✓ Ya cargaste</span>' : ''}</span></button>`).join('')}</div>
+    <div class="btns"><button class="btn ghost wide" data-x="no">Cancelar</button></div>`,
+  el => {
+    el.querySelector('[data-x=no]').onclick = cerrarModal;
+    el.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { cerrarModal(); marcarCamino(s, b.dataset.et); });
+  }, { urgente:true });
+}
+// "Dejar pendiente": deshace el inicio (en camino / en el sitio / en curso) sin cancelar el servicio.
+// Si ya se cargó, se conserva la carga y queda "Cargado" esperando la descarga.
+function volverAPendiente(s){
+  const cargado = !!s.cargadoEn && etapasDe(s).length > 1;
+  confirmar({ icono:'↩️', titulo:'¿Dejar este servicio pendiente?',
+      texto: cargado ? 'Se detiene el avance de la descarga. La carga que ya hiciste se mantiene.' : 'Vuelve a "Pendiente" como si no lo hubieras iniciado. No se cancela.',
+      servicio:s, si:'Sí, dejar pendiente', no:'Volver' },
+    () => {
+      const et = etapaActual(s);
+      s.estado = cargado ? 'cargado' : 'pendiente';
+      s.finEstimado = null; s.proxCheck = null;
+      delete s['llegada_' + et]; delete s['inicio_' + et];
+      if (!cargado){ delete s.etapa; delete s.llegada; delete s.inicio; }
+      else s.etapa = 'descarga';
+      s.avisos = Object.assign(s.avisos || {}, { llegSnooze:0, inicioSnooze:0, terminoPreg:0 });
+      guardar(); cerrarModalesDe(s.id); render();
+      toast(`↩️ ${s.cliente || 'Servicio'} quedó ${cargado ? 'cargado, pendiente de descarga' : 'pendiente'}`);
+      ofrecerPosponer(s);
+    });
+}
+function ofrecerPosponer(s){
+  const man = new Date(); man.setDate(man.getDate() + 1);
+  const manana = ymd(man);
+  abrirModal('posponer:' + s.id, `<div class="prompt"><div class="big-ico">📅</div>
+      <h3>¿Lo dejamos para otro día?</h3><p class="sub">${TIPOS[s.tipo]} · ${esc(s.cliente || 'Cliente')} · programado: ${esc(fechaLarga(s.fecha))}</p>
+      <div class="btns"><button class="btn" data-x="hoy">Sigue para ${s.fecha > hoy() ? 'esa fecha' : 'hoy'}</button><button class="btn primary" data-x="man">Mañana</button>
+      <button class="btn wide" data-x="otra">📅 Elegir otra fecha / hora</button></div></div>`,
+    el => {
+      el.querySelector('[data-x=hoy]').onclick = cerrarModal;
+      el.querySelector('[data-x=man]').onclick = () => { s.fecha = manana; s.avisos = {}; guardar(); cerrarModal(); render(); toast('📅 Movido para mañana'); };
+      el.querySelector('[data-x=otra]').onclick = () => { cerrarModal(); abrirForm(s.id); };
+    });
+}
+function marcarLlegada(s){
+  const et = etapaActual(s);
+  s.etapa = et; s.estado = 'en_sitio'; s['llegada_' + et] = Date.now(); if (!s.llegada) s.llegada = s['llegada_' + et];
+  s.avisos = s.avisos || {}; s.avisos.inicioSnooze = 0;
+  guardar(); render(); cerrarModalesDe(s.id);
+  preguntarInicio(s);
+}
+// Terminó de cargar: el servicio NO se finaliza; queda listo para ir a descargar.
+function terminarCarga(s){
+  s.cargadoEn = Date.now(); s.estado = 'cargado'; s.etapa = 'descarga'; s.finEstimado = null; s.proxCheck = null;
+  s.avisos = s.avisos || {}; s.avisos.llegSnooze = 0;
+  guardar(); cerrarModalesDe(s.id); render();
+  const p = puntoEtapa(s, 'descarga');
+  avisar('📦 Carga lista', `Ahora a descargar en ${p.dir || 'el destino'}`, s.id, { dicho:`Carga lista. Ahora vas a descargar en ${p.dir || 'el destino'}.` });
+  abrirModal('cargado:' + s.id, `<div class="prompt"><div class="big-ico" style="font-size:32px">📦</div>
+      <h3>¡Carga lista!</h3><p class="sub">Siguiente paso: 🏁 descargar en<br><b style="color:var(--text)">${esc(p.dir || 'el destino')}</b></p>
+      <div class="btns"><button class="btn" data-x="no">Más tarde</button><button class="btn primary" data-x="si">${IC.truck}Voy a descargar</button></div></div>`,
+  el => {
+    el.querySelector('[data-x=no]').onclick = cerrarModal;
+    el.querySelector('[data-x=si]').onclick = () => { cerrarModal(); marcarCamino(s, 'descarga'); };
+  }, { urgente:true });
+}
+function preguntarLlegada(s){
+  const dir = llegada(s).dir, E = ETAPA[etapaActual(s)], dos = etapasDe(s).length > 1;
+  const titulo = dos ? `¿Llegaste al ${E.lugar}?` : '¿Llegaste al sitio?';
+  avisar(titulo, `Estás cerca de ${dir}`, s.id, { dicho:`¿Llegaste a ${dir}?` });
+  abrirModal('llegada:' + s.id, `<div class="prompt"><div class="big-ico">${IC.pin}</div>
+      <h3>${titulo}</h3><p class="sub">${dos ? E.ico + ' ' + cap(E.ir) + ' · ' : ''}${TIPOS[s.tipo]} · ${esc(s.cliente || '')}<br><b style="color:var(--text)">${esc(dir)}</b></p>
+      <div class="btns"><button class="btn" data-x="no">Aún no</button><button class="btn primary" data-x="si">Sí, llegué</button></div></div>`,
+    el => {
+      el.querySelector('[data-x=si]').onclick = () => { cerrarModal(); marcarLlegada(s); };
+      el.querySelector('[data-x=no]').onclick = () => { s.avisos.llegSnooze = Date.now() + 10*60000; guardar(); cerrarModal(); };
+    }, { urgente:true });
+}
+function preguntarInicio(s){
+  s.avisos = s.avisos || {}; s.avisos.inicioSnooze = Date.now() + 10*60000; guardar();
+  const E = ETAPA[etapaActual(s)], dos = etapasDe(s).length > 1;
+  const titulo = dos ? `¿Empezaste a ${E.inf}?` : '¿Empezaste?';
+  avisar(titulo, `${TIPOS[s.tipo]} de ${s.cliente || 'cliente'}`, s.id);
+  abrirModal('inicio:' + s.id, `<div class="prompt"><div class="big-ico">${IC.play}</div>
+      <h3>${titulo}</h3><p class="sub">${TIPOS[s.tipo]} · ${esc(s.cliente || '')}</p>
+      <div class="btns"><button class="btn" data-x="no">Todavía no</button><button class="btn primary" data-x="si">Sí, empecé</button></div></div>`,
+    el => {
+      el.querySelector('[data-x=si]').onclick = () => { cerrarModal(); pedirEstimado(s, 'inicio'); };
+      el.querySelector('[data-x=no]').onclick = () => { cerrarModal(); toast('Te vuelvo a preguntar en 10 min'); };
+    });
+}
+function pedirEstimado(s, modo){
+  const opciones = [10,15,20,30,45,60,90,120];
+  const E = ETAPA[etapaActual(s)], dos = etapasDe(s).length > 1;
+  const titulo = modo === 'inicio'
+    ? (dos ? `¿Cuánto te demoras ${E.gerundio}?` : '¿En cuánto tiempo crees que terminas?')
+    : (dos ? `¿Cuánto te falta ${E.gerundio}?` : '¿Cuánto te falta aprox.?');
+  if (modo === 'resto') hablar(titulo);
+  abrirModal('estimado:' + s.id, `<div class="prompt"><div class="big-ico">${IC.clock}</div>
+      <h3>${titulo}</h3><p class="sub">Uso ese tiempo como contador y te pregunto al terminar.</p>
+      <div class="chips">${opciones.map(m => `<button class="chip" data-m="${m}">${durTxt(m)}</button>`).join('')}</div>
+      <div class="row2" style="margin-top:14px"><input class="inp" type="number" inputmode="numeric" min="1" placeholder="Otro (min)" id="estOtro"><button class="btn primary" id="estOk">Listo</button></div></div>`,
+    el => {
+      const fijar = min => {
+        min = Math.max(1, Math.round(+min)); if (!min) return;
+        const now = Date.now();
+        if (modo === 'inicio'){ s['inicio_' + etapaActual(s)] = now; if (!s.inicio) s.inicio = now; if (!s.llegada) s.llegada = now; }
+        s.etapa = etapaActual(s);
+        s.estado = 'en_curso'; s.finEstimado = now + min*60000;
+        s.proxCheck = now + Math.min(CHEQUEO[s.tipo] || 45, Math.max(min - 5, 10)) * 60000;
+        s.avisos = s.avisos || {}; s.avisos.terminoPreg = 0; guardar(); cerrarModal(); cerrarModalesDe(s.id); render();
+        toast(`Contador: ${durTxt(min)} · te aviso a las ${horaTxt(s.finEstimado)}`);
+        hablar(`Listo. Te pregunto a las ${horaTxt(s.finEstimado)}.`);
+      };
+      el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => fijar(b.dataset.m));
+      el.querySelector('#estOk').onclick = () => { const v = el.querySelector('#estOtro').value; if (v) fijar(v); };
+    }, { urgente: modo === 'resto' });
+}
+function preguntarTermino(s){
+  s.avisos = s.avisos || {}; s.avisos.terminoPreg = Date.now(); guardar();
+  const et = etapaActual(s), E = ETAPA[et], dos = etapasDe(s).length > 1;
+  const titulo = dos ? `¿Terminaste de ${E.inf}?` : '¿Terminaste?';
+  avisar(titulo, `Se cumplió el tiempo estimado: ${TIPOS[s.tipo]} de ${s.cliente || 'cliente'}`, s.id, { siempreNotif:true });
+  abrirModal('termino:' + s.id, `<div class="prompt"><div class="big-ico">${IC.flag}</div>
+      <h3>${titulo}</h3><p class="sub">Se cumplió el tiempo estimado<br>${TIPOS[s.tipo]} · ${esc(s.cliente || '')}</p>
+      <div class="btns"><button class="btn" data-x="no">No, me falta</button><button class="btn ok" data-x="si">Sí, terminé</button></div></div>`,
+    el => {
+      el.querySelector('[data-x=si]').onclick = () => { cerrarModal(); if (et === 'carga') terminarCarga(s); else pedirCierre(s); };
+      el.querySelector('[data-x=no]').onclick = () => { cerrarModal(); pedirEstimado(s, 'resto'); };
+    }, { urgente:true, fijo:true });
+}
+function pedirCierre(s){
+  abrirModal('cierre:' + s.id, `<h3>Finalizar servicio</h3><p class="sub">${TIPOS[s.tipo]} · ${esc(s.cliente || '')}</p>
+      <div class="field"><label>Descripción / observaciones</label>
+      <textarea class="inp" id="cNota" placeholder="Ej: se entregó todo ok, cliente pagó, faltó retirar una caja…">${esc(s.notaFinal || '')}</textarea></div>
+      <button class="btn" id="cMic" style="width:100%">${IC.mic}Dictar descripción</button>
+      <label class="btn" style="width:100%;margin-top:8px">📷 Tomar / adjuntar fotos<input type="file" id="cFotos" accept="image/*" multiple hidden></label>
+      <div id="cPrev" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+      <div class="btns"><button class="btn ghost" data-x="no">Volver</button><button class="btn ok" data-x="si">${IC.check}Finalizar</button></div>`,
+    el => {
+      const fotos = [];
+      el.querySelector('#cMic').onclick = () => dictarEn(el.querySelector('#cNota'), el.querySelector('#cMic'));
+      el.querySelector('#cFotos').onchange = async e => {
+        for (const f of e.target.files){
+          const b = await achicarFoto(f); fotos.push(b);
+          el.querySelector('#cPrev').insertAdjacentHTML('beforeend', `<img src="${URL.createObjectURL(b)}" style="width:64px;height:64px;object-fit:cover;border-radius:8px">`);
+        }
+        e.target.value = '';
+      };
+      el.querySelector('[data-x=no]').onclick = cerrarModal;
+      el.querySelector('[data-x=si]').onclick = () => {
+        s.notaFinal = el.querySelector('#cNota').value.trim() || 'Finalizado sin novedad';
+        s.estado = 'finalizado'; s.fin = Date.now(); if (!s.inicio) s.inicio = s.llegada || s.fin;
+        s.conductor = s.conductor || CFG.conductor; s.fotos = fotos.length; guardarFotos(s.id, fotos);
+        guardar(); cerrarModal(); cerrarModalesDe(s.id); render();
+        // Dos avisos automáticos: notificación en la app (y al equipo) + reporte al grupo de WhatsApp.
+        notificar('✅ Servicio culminado', `${TIPOS[s.tipo]} · ${s.cliente || 'cliente'} · ${s.notaFinal}`, 'mf-fin-' + s.id, s.id);
+        if (canalSync()) sincronizarTermino(s);
+        preguntarWhatsApp(s, fotos);
+      };
+    }, { urgente:true });
+}
+function anunciarSiguiente(trasCierre){
+  const n = enFoco();
+  if (!n){ if (trasCierre){ toast('¡Servicio finalizado! No quedan pendientes hoy 💪'); hablar('Servicio finalizado. No te quedan pendientes por hoy. Buen trabajo.'); } return; }
+  const cuando = n.hora ? `a las ${n.hora}` : (FRANJAS[n.franja] ? `en la franja ${FRANJAS[n.franja].label.toLowerCase()}` : 'sin hora');
+  const dirN = llegada(n).dir;
+  const txt = `${TIPOS[n.tipo]} ${cuando}${n.cliente ? ', cliente ' + n.cliente : ''}${dirN ? ', en ' + dirN : ''}.`;
+  avisar(trasCierre ? '✅ Listo. Siguiente servicio' : 'Siguiente servicio', txt, n.id, { dicho:(trasCierre ? 'Servicio finalizado. Lo siguiente es: ' : 'Lo siguiente es: ') + txt, siempreNotif:true });
+  abrirModal('sig:' + n.id, `<div class="prompt"><div class="big-ico">${IC.truck}</div>
+      <h3>${trasCierre ? '¡Bien! Lo siguiente:' : 'Siguiente servicio'}</h3>
+      <p class="sub">${tipoTag(n)} &nbsp;<b style="color:var(--text)">${esc(cuandoTxt(n))}</b></p>
+      <div style="text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px">
+        <b>${esc(n.cliente || 'Cliente sin nombre')}</b>${rutaHtml(n)}</div>
+      <div class="btns">${dirN ? `<button class="btn" data-x="nav">${IC.nav}Navegar</button>` : '<button class="btn" data-x="ok">Cerrar</button>'}
+        <button class="btn primary" data-x="camino">${IC.truck}Voy en camino</button></div></div>`,
+    el => {
+      const ok = el.querySelector('[data-x=ok]'); if (ok) ok.onclick = cerrarModal;
+      el.querySelector('[data-x=camino]').onclick = () => { cerrarModal(); marcarCamino(n); };
+      const nb = el.querySelector('[data-x=nav]'); if (nb) nb.onclick = () => { cerrarModal(); navegar(n); };
+    });
+}
+
+// ---------- Motor de recordatorios ----------
+function tick(){
+  const now = Date.now(); let cambio = false;
+  if (esJefe()){ renderPlan(); return; }   // el jefe no recibe recordatorios de llegada/carga
+  for (const s of planHoy()){
+    s.avisos = s.avisos || {};
+    if (s.estado === 'pendiente' && (s.hora || s.franja)){
+      const d = (tsDe(s) - now) / 60000;
+      if (d <= 60 && d > 20 && !s.avisos.a60){ s.avisos.a60 = 1; cambio = true;
+        avisar('⏰ Servicio en 1 hora', `${TIPOS[s.tipo]} ${cuandoTxt(s)} · ${s.cliente || ''} · ${llegada(s).dir || ''}`, s.id, { siempreNotif:true }); }
+      if (d <= 20 && d > -15 && !s.avisos.a15){ s.avisos.a15 = 1; s.avisos.a60 = 1; cambio = true;
+        avisar('🚚 Hora de salir', `En ${durTxt(Math.max(d,0))}: ${TIPOS[s.tipo]} · ${s.cliente || ''} · ${llegada(s).dir || ''}`, s.id, { siempreNotif:true }); }
+    }
+    if (s.estado === 'en_sitio' && now >= (s.avisos.inicioSnooze || 0)) preguntarInicio(s);
+    if (s.estado === 'en_curso'){
+      if (now >= s.finEstimado){
+        if (!s.avisos.terminoPreg || now - s.avisos.terminoPreg > 10*60000) preguntarTermino(s);
+      } else if (s.proxCheck && now >= s.proxCheck){
+        s.proxCheck = now + (CHEQUEO[s.tipo] || 45) * 60000; cambio = true;
+        const falta = (s.finEstimado - now) / 60000;
+        avisar('¿Cómo vas?', `${TIPOS[s.tipo]} de ${s.cliente || 'cliente'} · quedan ~${durTxt(falta)} según tu estimado`, s.id, { siempreNotif:true });
+      }
+    }
+  }
+  if (cambio) guardar();
+  renderPlan();
+}
+
+// Alarmas y geocercas nativas: siguen avisando aunque la app esté cerrada.
+function sincronizarNativo(){
+  if (!NAT) return;
+  const now = Date.now(), alarmas = [], geo = [];
+  const add = (k, t, ti, c) => { if (t > now + 5000) alarmas.push({ k, t:Math.round(t), ti, c }); };
+  for (const s of abiertos().filter(mio)){
+    const a = s.avisos || {}, nom = `${TIPOS[s.tipo]} · ${s.cliente || 'cliente'}`;
+    if (s.estado === 'pendiente' && (s.hora || s.franja)){
+      const ts = tsDe(s), donde = `${nom} · ${cuandoTxt(s)}${llegada(s).dir ? ' · ' + llegada(s).dir : ''}`;
+      if (!a.a60) add(s.id + ':a60', ts - 60*60000, '⏰ Servicio en 1 hora', donde);
+      if (!a.a15) add(s.id + ':a15', ts - 20*60000, '🚚 Hora de salir', donde);
+    }
+    const E = ETAPA[etapaActual(s)], dos = etapasDe(s).length > 1;
+    if (s.estado === 'en_sitio') add(s.id + ':ini', a.inicioSnooze || now + 10*60000, dos ? `¿Empezaste a ${E.inf}?` : '¿Empezaste el servicio?', nom);
+    if (s.estado === 'en_curso'){
+      add(s.id + ':fin', s.finEstimado, dos ? `¿Terminaste de ${E.inf}?` : '¿Terminaste?', `Se cumplió el tiempo estimado · ${nom}`);
+      if (s.proxCheck && s.proxCheck < s.finEstimado) add(s.id + ':chk', s.proxCheck, '¿Cómo vas?', `${nom} · fin estimado ${horaTxt(s.finEstimado)}`);
+    }
+    const L = llegada(s);
+    if (['pendiente', 'en_camino', 'cargado'].includes(s.estado) && L.geo && s.fecha <= hoy())
+      geo.push({ k:s.id + ':geo:' + etapaActual(s), lat:L.geo.lat, lon:L.geo.lon, r:CFG.radio, ti:dos ? `📍 ¿Llegaste al ${E.lugar}?` : '📍 ¿Llegaste al sitio?', c:`${nom} · ${L.dir}` });
+  }
+  try{ NAT.sincronizar(JSON.stringify({ alarmas, geo })); }catch(e){}
+}
+function actualizarWidget(){
+  if (!NAT) return;
+  const p = planHoy(), f = p[0];
+  let titulo = 'Sin pendientes hoy', linea = 'Toca el micrófono para dictar un servicio';
+  if (f){
+    titulo = `${ACTIVOS.includes(f.estado) ? estadoTxt(f) : cuandoTxt(f)} · ${TIPOS[f.tipo]} · ${f.cliente || 'Cliente'}`;
+    linea = [f.origen, f.destino].filter(Boolean).join(' → ') || 'Sin dirección';
+  }
+  const extra = `MARAFLETES.CL · ${p.length} pendiente${p.length === 1 ? '' : 's'}`;
+  try{ NAT.widget(titulo, linea, extra); }catch(e){}
+}
+
+// ---------- GPS ----------
+let gpsWatch = null, ultimaPos = null;
+function distM(a, b){
+  const R = 6371000, r = x => x * Math.PI / 180;
+  const dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon);
+  const h = Math.sin(dLat/2)**2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function estadoGps(k){ const d = $('#stGps .dot'); d.className = 'dot' + (k === 'on' ? ' on' : k === 'warn' ? ' warn' : ''); }
+function iniciarGps(){
+  if (NAT){ gpsWatch = 'nativo'; try{ NAT.gps(true); }catch(e){} return; }
+  if (gpsWatch != null || !('geolocation' in navigator)) return;
+  gpsWatch = navigator.geolocation.watchPosition(alMoverse, err => { estadoGps('warn'); if (err.code === 1){ gpsWatch = null; } },
+    { enableHighAccuracy:true, maximumAge:15000, timeout:30000 });
+}
+function alMoverse(pos){
+  estadoGps('on');
+  ultimaPos = { lat:pos.coords.latitude, lon:pos.coords.longitude, acc:pos.coords.accuracy || 50 };
+  const now = Date.now(); const margen = Math.min(ultimaPos.acc, 150);
+  for (const s of planHoy()){
+    s.avisos = s.avisos || {};
+    const L = llegada(s);
+    // Llegada al punto de la etapa actual (origen para cargar, destino para descargar).
+    if (['pendiente', 'en_camino', 'cargado'].includes(s.estado) && L.geo && now >= (s.avisos.llegSnooze || 0)){
+      const d = distM(ultimaPos, L.geo);
+      if (d - margen <= CFG.radio){ s.avisos.llegSnooze = now + 10*60000; guardar(); preguntarLlegada(s); break; }
+    }
+  }
+}
+// Ubicar dirección en el mapa (OpenStreetMap) para detectar la llegada.
+async function geocodificar(dir){
+  if (!dir || !navigator.onLine) return null;
+  try{
+    const u = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=cl&accept-language=es&q=' + encodeURIComponent(dir);
+    const r = await fetch(u, { headers:{ 'Accept':'application/json' } }); if (!r.ok) return null;
+    const j = await r.json(); return j[0] ? { lat:+j[0].lat, lon:+j[0].lon } : null;
+  }catch(e){ return null; }
+}
+// Si la dirección es solo una comuna ("Viña del Mar") no sirve para detectar la llegada: se deja sin punto GPS.
+const soloComuna = dir => { const b = buscarComuna(dir || ''); return !!b.comuna && !b.resto; };
+async function ubicar(s){
+  const buscar = async dir => { const r = await mejorDireccion(dir); return r ? r.geo : null; };
+  if (s.origen && !s.origenGeo && !soloComuna(s.origen)) s.origenGeo = await buscar(s.origen);
+  if (s.destino && !s.destinoGeo && !soloComuna(s.destino)){ await new Promise(r => setTimeout(r, 1100)); s.destinoGeo = await buscar(s.destino); }
+  guardar(); render();
+  const L = llegada(s);
+  if (L.dir && !L.geo) toast(soloComuna(L.dir) ? 'Solo tengo la comuna: agrega la dirección exacta para el aviso de llegada por GPS.' : 'No pude ubicar la dirección en el mapa. Usa “Ya llegué” al llegar.');
+}
+
+window.mfPos = (lat, lon, acc) => alMoverse({ coords:{ latitude:lat, longitude:lon, accuracy:acc } });
+
+// ---------- Dictado (reconocimiento de voz) ----------
+const SR = NAT ? null : (window.SpeechRecognition || window.webkitSpeechRecognition);
+function crearRec(){ if (!SR) return null; const r = new SR(); r.lang = 'es-CL'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1; return r; }
+// En el APK el micrófono es nativo y continuo: el texto llega por mfVozParcial (mientras hablas)
+// y mfDictado (al terminar). No se corta con las pausas: sigue hasta que tocas "Listo".
+const dictadoCb = {}, parcialCb = {};
+window.mfDictado = (destino, texto) => { const f = dictadoCb[destino]; if (f) f(texto); };
+window.mfVozParcial = (destino, texto) => { const f = parcialCb[destino]; if (f) f(texto); };
+let dictadoActual = null;
+
+// Crea un dictado continuo. alTexto(textoDeEstaSesion) se llama mientras hablas; c.onFin al terminar.
+function crearDictado(destino, alTexto){
+  const c = { activo:false, onFin:null };
+  const terminar = () => { const f = c.onFin; c.onFin = null; if (f) f(); };
+  if (NAT){
+    parcialCb[destino] = t => alTexto(t || '');
+    dictadoCb[destino] = t => { c.activo = false; if (t) alTexto(t); terminar(); };
+    c.start = () => { c.activo = true; dictadoActual = c; NAT.escuchar(destino); };
+    c.stop = () => { if (c.activo) NAT.detener(); else terminar(); };
+    c.cancel = () => { c.activo = false; c.onFin = null; try{ NAT.cancelarEscucha(); }catch(e){} };
+    return c;
+  }
+  if (!SR) return null;
+  let rec = null, fin = '';
+  c.start = () => {
+    fin = ''; c.activo = true; dictadoActual = c; rec = crearRec();
+    rec.onresult = e => { let tmp = ''; for (let i = e.resultIndex; i < e.results.length; i++){ if (e.results[i].isFinal) fin += e.results[i][0].transcript + ' '; else tmp += e.results[i][0].transcript; } alTexto(fin + tmp); };
+    rec.onerror = e => { if (e.error === 'not-allowed'){ toast('Permite el micrófono para dictar'); c.activo = false; } };
+    rec.onend = () => { if (c.activo){ try{ rec.start(); }catch(e){ c.activo = false; terminar(); } } else { alTexto(fin); terminar(); } };
+    try{ rec.start(); }catch(e){ c.activo = false; }
+  };
+  c.stop = () => { if (!c.activo){ terminar(); return; } c.activo = false; try{ rec.stop(); }catch(e){ terminar(); } };
+  c.cancel = () => { c.activo = false; c.onFin = null; try{ rec.abort(); }catch(e){} };
+  return c;
+}
+function cortarDictado(){ if (dictadoActual && dictadoActual.activo) dictadoActual.cancel(); dictadoActual = null; }
+
+// Dictado dentro de un campo (descripción final): toca para empezar, toca de nuevo para terminar.
+function dictarEn(campo, btn){
+  const base = campo.value.trim() ? campo.value.trim() + ' ' : '';
+  const d = crearDictado('nota', t => { campo.value = base + cap(t.trim()); });
+  if (!d){ toast('Usa el micrófono del teclado para dictar'); campo.focus(); return; }
+  const normal = `${IC.mic}Dictar descripción`;
+  d.onFin = () => { btn.innerHTML = normal; btn.classList.remove('primary'); btn.onclick = () => dictarEn(campo, btn); };
+  btn.innerHTML = `${IC.mic}Escuchando… toca aquí para terminar`; btn.classList.add('primary');
+  btn.onclick = () => d.stop();
+  d.start();
+}
+
+function abrirVoz(){
+  if (document.querySelector('.voice')) return;
+  const ov = document.createElement('div'); ov.className = 'voice';
+  ov.innerHTML = `<div class="vtop"><div class="wordmark" style="font-size:18px">MARA<span class="o">FLETES</span><small>.CL</small></div><button class="btn ghost" id="vX" style="min-height:40px">Cancelar</button></div>
+    <button class="mic" id="vMic">${IC.mic}</button>
+    <div class="state" id="vState">Toca el micrófono para hablar</div>
+    <p class="hint">Habla con calma: el micrófono <b style="color:var(--text)">sigue abierto</b> hasta que toques <b style="color:var(--orange2)">✔ Listo</b>. Ejemplo:<br><i>“Mañana tengo que llevar 1 inversor y 2 baterías a Ayudelec Viña, a las 11 de la mañana”</i></p>
+    <textarea class="inp" id="vTxt" placeholder="Lo que digas aparece aquí y lo puedes corregir…"></textarea>
+    <div class="btns"><button class="btn" id="vManual">Llenar a mano</button><button class="btn primary" id="vOk">${IC.check}Listo</button></div>`;
+  document.body.appendChild(ov);
+  const txt = ov.querySelector('#vTxt'), mic = ov.querySelector('#vMic'), st = ov.querySelector('#vState');
+  let base = '', listo = false;
+  const dict = crearDictado('voz', t => { txt.value = (base + t).replace(/^\s+/, ''); txt.scrollTop = txt.scrollHeight; });
+  const ui = on => {
+    mic.classList.toggle('rec', on);
+    st.textContent = on ? 'Escuchando… habla con calma' : (txt.value.trim() ? 'En pausa · toca el micrófono para agregar más' : 'Toca el micrófono para hablar');
+  };
+  const empezar = () => {
+    if (!dict){ st.textContent = 'Escribe o dicta con el teclado'; txt.focus(); return; }
+    base = txt.value.trim() ? txt.value.trim() + ' ' : '';
+    dict.onFin = () => ui(false); dict.start(); ui(true);
+  };
+  const procesar = () => {
+    if (listo) return; listo = true;
+    const t = txt.value.trim(); ov.remove(); dictadoActual = null;
+    if (!t){ abrirForm(null, null); return; }
+    abrirForm(null, Object.assign(interpretar(t), { dictado:t }));
+  };
+  mic.onclick = () => (dict && dict.activo) ? dict.stop() : empezar();
+  ov.querySelector('#vX').onclick = () => { if (dict) dict.cancel(); ov.remove(); };
+  ov.querySelector('#vManual').onclick = () => { if (dict) dict.cancel(); ov.remove(); abrirForm(null, null); };
+  ov.querySelector('#vOk').onclick = () => {
+    if (dict && dict.activo){ st.textContent = 'Procesando…'; mic.classList.remove('rec'); dict.onFin = procesar; dict.stop(); setTimeout(procesar, 3000); }
+    else procesar();
+  };
+  empezar();
+}
+
+// ---------- Formulario de servicio ----------
+function abrirForm(id, pre){
+  const s = id ? byId(id) : null;
+  const choferDefecto = esJefe() ? '' : (CFG.choferes.find(c => soyYo(c)) || '');
+  const v = Object.assign({ tipo:'flete', cliente:'', telefono:'', origen:'', destino:'', fecha:hoy(), hora:'', franja:'', notas:'', dictado:'', chofer:choferDefecto }, s || {}, pre || {});
+  const det = (pre && pre.detectado) || [];
+  const cls = k => det.includes(k) ? 'inp det' : 'inp';
+  abrirModal('form:' + (id || 'nuevo'), `
+    <h3>${s ? 'Editar servicio' : 'Nuevo servicio'}</h3>
+    <p class="sub">${pre && pre.dictado ? 'Revisa lo que entendí y corrige si hace falta.' : 'Completa lo que sepas; lo demás es opcional.'}</p>
+    ${pre && pre.dictado ? `<div class="det-note">🎙 “${esc(pre.dictado)}”</div>` : ''}
+    <div class="field"><label>Tipo</label><div class="seg" id="fTipo">${Object.keys(TIPOS).map(k => `<button data-t="${k}" class="${v.tipo === k ? 'sel' : ''}">${IC[k]}${TIPOS[k]}</button>`).join('')}</div></div>
+    ${!esJefe() ? `<div class="field"><label>Chofer asignado</label><div class="inp">🚚 ${esc(v.chofer || CFG.conductor || '')}</div></div>` : `<div class="field"><label>Chofer asignado</label><div class="seg" id="fCho" style="grid-template-columns:repeat(${CFG.choferes.length + 1},1fr)">
+      <button data-c="" class="${!v.chofer ? 'sel' : ''}">👥 Cualquiera</button>${CFG.choferes.map(c => `<button data-c="${esc(c)}" class="${mismoNombre(v.chofer, c) ? 'sel' : ''}">${esc(c)}</button>`).join('')}</div></div>`}
+    <div>
+      <div class="field"><label>Cliente</label><input class="${cls('cliente')}" id="fCli" value="${esc(v.cliente)}" placeholder="Nombre" autocomplete="off"></div>
+      <div class="field"><label>Teléfono</label><div style="display:flex;gap:6px"><input class="${cls('telefono')}" id="fTel" type="tel" value="${esc(v.telefono)}" placeholder="+56 9…" style="flex:1;min-width:0">${NAT || 'contacts' in navigator ? `<button type="button" class="btn" id="fCont" aria-label="Elegir contacto" style="min-height:0;flex:0 0 46px;padding:0;justify-content:center;font-size:20px">👤</button>` : ''}</div></div>
+    </div>
+    <div class="field ac"><label>Desde (origen)</label><input class="${cls('origen')}" id="fOri" value="${esc(v.origen)}" placeholder="Escribe y elige la dirección" autocomplete="off"><div class="geo-ok" id="fOriB"></div><div class="sugs" id="fOriS"></div></div>
+    <div class="field ac"><label>Hasta (destino)</label><input class="${cls('destino')}" id="fDes" value="${esc(v.destino)}" placeholder="Escribe y elige la dirección" autocomplete="off"><div class="geo-ok" id="fDesB"></div><div class="sugs" id="fDesS"></div></div>
+    <div class="row2">
+      <div class="field"><label>Fecha</label><input class="inp" id="fFec" type="date" value="${esc(v.fecha)}"></div>
+      <div class="field"><label>Hora exacta</label><input class="${cls('hora')}" id="fHor" type="time" value="${esc(v.hora)}"></div>
+    </div>
+    <div class="field"><label>O franja del día</label><div class="seg seg4" id="fFra">
+      <button data-f="" class="${!v.franja ? 'sel' : ''}">Ninguna</button>${Object.keys(FRANJAS).map(k => `<button data-f="${k}" class="${v.franja === k ? 'sel' : ''}">${FRANJAS[k].label}</button>`).join('')}</div></div>
+    <div class="field"><label>Descripción / carga</label><textarea class="${cls('notas')}" id="fNot" placeholder="Qué llevar, piso, ascensor, detalles…">${esc(v.notas)}</textarea></div>
+    ${s && s.estado === 'finalizado' ? `<div class="field"><label>Descripción al finalizar</label><textarea class="inp" id="fNotFin" placeholder="Cómo terminó el servicio">${esc(s.notaFinal || '')}</textarea></div>` : ''}
+    <div class="btns">${s ? `<button class="btn danger" id="fDel">Eliminar</button>` : `<button class="btn ghost" id="fCan">Cancelar</button>`}<button class="btn primary" id="fOk">${s ? 'Guardar' : 'Agregar al plan'}</button></div>`,
+  el => {
+    // Un chofer siempre queda asignado a sí mismo; solo el jefe elige chofer.
+    let tipo = v.tipo, franja = v.franja, chofer = v.chofer || (esJefe() ? '' : CFG.conductor || '');
+    // Elegir contacto del teléfono (los de WhatsApp están en la agenda): rellena número y, si falta, el nombre.
+    const ponerContacto = (nom, num) => {
+      el.querySelector('#fTel').value = String(num || '').replace(/[^\d+]/g, '');
+      if (nom) el.querySelector('#fCli').value = nom;
+    };
+    window.mfContacto = ponerContacto;
+    const bc = el.querySelector('#fCont');
+    if (bc) bc.onclick = async () => {
+      if (NAT) return NAT.elegirContacto();
+      try{ const [c] = await navigator.contacts.select(['name', 'tel']); if (c) ponerContacto((c.name || [])[0], (c.tel || [])[0]); }catch(e){}
+    };
+    // Direcciones elegidas de las sugerencias: texto + coordenadas exactas.
+    const sel = { o: v.origenGeo ? { label:v.origen, geo:v.origenGeo } : null, d: v.destinoGeo ? { label:v.destino, geo:v.destinoGeo } : null };
+    const acO = autocompletar(el.querySelector('#fOri'), el.querySelector('#fOriS'), el.querySelector('#fOriB'), sel.o, x => { sel.o = x; });
+    const acD = autocompletar(el.querySelector('#fDes'), el.querySelector('#fDesS'), el.querySelector('#fDesB'), sel.d, x => { sel.d = x; });
+    // Direcciones que vienen del dictado (o sin ubicar aún): se geolocalizan solas.
+    if (!sel.o && v.origen) acO.resolver();
+    if (!sel.d && v.destino) setTimeout(() => acD.resolver(), 300);
+    el.querySelectorAll('#fTipo button').forEach(b => b.onclick = () => { tipo = b.dataset.t; el.querySelectorAll('#fTipo button').forEach(x => x.classList.toggle('sel', x === b)); });
+    el.querySelectorAll('#fFra button').forEach(b => b.onclick = () => { franja = b.dataset.f; el.querySelectorAll('#fFra button').forEach(x => x.classList.toggle('sel', x === b)); });
+    el.querySelectorAll('#fCho button').forEach(b => b.onclick = () => { chofer = b.dataset.c; el.querySelectorAll('#fCho button').forEach(x => x.classList.toggle('sel', x === b)); });
+    const can = el.querySelector('#fCan'); if (can) can.onclick = cerrarModal;
+    const del = el.querySelector('#fDel'); if (del) del.onclick = () => {
+      cerrarModal();
+      confirmar({ icono:'🗑️', titulo:'¿Eliminar este servicio?', texto:'Se borrará de tu plan y no se podrá recuperar.', servicio:s, si:'Sí, eliminar', no:'Volver', peligro:true },
+        () => { S = S.filter(x => x.id !== id); guardar(); render(); toast(`Servicio de ${s.cliente || 'cliente'} eliminado`); },
+        () => abrirForm(id));
+    };
+    el.querySelector('#fOk').onclick = () => {
+      const g = q => el.querySelector(q).value.trim();
+      const datos = { tipo, cliente:g('#fCli'), telefono:g('#fTel'), origen:g('#fOri'), destino:g('#fDes'), fecha:g('#fFec') || hoy(), hora:g('#fHor'), franja, notas:g('#fNot'), chofer };
+      if (el.querySelector('#fNotFin')) datos.notaFinal = g('#fNotFin');
+      if (!datos.cliente && !datos.origen && !datos.destino && !datos.notas){ toast('Escribe al menos algo del servicio'); return; }
+      datos.origenGeo = sel.o && sel.o.label === datos.origen ? sel.o.geo : null;
+      datos.destinoGeo = sel.d && sel.d.label === datos.destino ? sel.d.geo : null;
+      let obj;
+      if (s){
+        if (s.fecha !== datos.fecha || s.hora !== datos.hora || s.franja !== datos.franja) s.avisos = {};
+        obj = Object.assign(s, datos);
+      } else {
+        obj = Object.assign({ id:uid(), estado:'pendiente', creado:Date.now(), conductor:CFG.conductor, dictado:v.dictado || '', avisos:{} }, datos);
+        S.push(obj);
+      }
+      guardar(); cerrarModal(); render(); ubicar(obj);
+      if (!s){ confirmarAgregado(obj); ofrecerSincronizarNuevo(obj); }
+      else if (obj.estado !== 'finalizado' && obj.estado !== 'cancelado'){
+        // Ya compartido: se ofrecen los cambios al equipo. Sin compartir: se vuelve a ofrecer la sincronización.
+        if (obj.syncId) ofrecerEnviarCambios(obj); else ofrecerSincronizarNuevo(obj);
+      }
+    };
+  }, { urgente:true, fijo:!s });
+}
+function confirmarAgregado(s){
+  const plan = s.fecha <= hoy() ? planHoy() : futuros().filter(x => x.fecha === s.fecha);
+  const pos = plan.findIndex(x => x.id === s.id) + 1, p = prioridad(s);
+  const cuando = s.hora ? `a las ${s.hora}` : FRANJAS[s.franja] ? `en la ${FRANJAS[s.franja].label.toLowerCase()}` : 'sin hora definida';
+  const dia = s.fecha === hoy() ? 'hoy' : fechaLarga(s.fecha).toLowerCase();
+  toast(`Agregado · ${p.t} · ${pos}° de ${plan.length} ${dia}`);
+  hablar(`${TIPOS[s.tipo]} agregado para ${dia} ${cuando}. Prioridad ${p.t.toLowerCase()}. Queda ${pos} de ${plan.length} en tu plan.`);
+  if (pos === 1 && plan.length > 1 && s.fecha <= hoy()) setTimeout(() => toast('⚠️ Este servicio pasó a ser el primero de tu plan'), 3400);
+}
+
+// ---------- Detalle ----------
+function abrirDetalle(id){
+  const s = byId(id); if (!s) return;
+  const tel = s.telefono ? `<a class="btn" href="tel:${telLink(s.telefono)}">${IC.phone}Llamar</a><a class="btn" href="${waLink(s.telefono)}" target="_blank" rel="noopener">WhatsApp</a>` : '';
+  const dirL = llegada(s).dir;
+  const nav = dirL ? `<button class="btn primary wide" data-x="nav">${IC.nav}Cómo llegar · Waze / Maps</button>` : '';
+  const abierto = s.estado !== 'finalizado' && s.estado !== 'cancelado';
+  const falta = faltantes(s);
+  abrirModal('det:' + id, `
+    <div style="display:flex;gap:8px;align-items:center">${tipoTag(s)}<span class="pill">${esc(estadoTxt(s))}</span>${choferTag(s)}</div>
+    <h3 style="margin-top:10px">${esc(s.cliente || 'Cliente sin nombre')}</h3>
+    <p class="sub">${fechaLarga(s.fecha)} · ${esc(cuandoTxt(s))}${s.conductor ? ' · ' + esc(s.conductor) : ''}</p>
+    ${rutaHtml(s)}
+    ${s.notas ? `<p style="margin:14px 0 0;color:var(--muted);font-size:14px">📦 ${esc(s.notas)}</p>` : ''}
+    ${s.recibidoDe ? `<p style="margin:10px 0 0;color:var(--muted);font-size:13px">📩 Recibido de ${esc(s.recibidoDe)}</p>` : ''}
+    ${s.enviado ? `<p style="margin:10px 0 0;color:var(--muted);font-size:13px">📤 Enviado a ${esc(s.enviadoA || 'compañero')} · ${horaTxt(s.enviado)}</p>` : ''}
+    <div class="btns">${tel}${nav}
+      ${abierto && falta.length ? `<button class="btn wide" data-x="edit" style="border-style:dashed;color:var(--orange2)">✏️ Completar: ${falta.join(', ')}</button>` : ''}
+      ${abierto ? (s.syncId
+        ? `<div class="btn wide" style="background:var(--ok-soft);border-color:transparent;color:var(--ok)">🔄 Compartido con el equipo</div>`
+        : `<button class="btn wide" data-x="sync" style="border-color:var(--orange);color:var(--orange2)">🔄 Sincronizar con el equipo</button>`) : ''}
+      ${abierto ? `<button class="btn wa wide" data-x="enviar">${IC.share}Enviar a compañero (WhatsApp)</button>
+        <button class="btn" data-x="edit">Editar</button><button class="btn" data-x="share">${IC.share}Compartir</button>
+        ${!esJefe() && s.estado === 'pendiente' ? `<button class="btn primary wide" data-x="camino">${IC.truck}Voy en camino</button>` : ''}
+        ${!esJefe() && s.estado === 'cargado' ? `<button class="btn primary wide" data-x="camino">${IC.truck}Voy en camino a descargar</button>` : ''}
+        ${!esJefe() && ['pendiente','en_camino','cargado'].includes(s.estado) ? `<button class="btn wide" data-x="llegue">${IC.pin}Ya llegué</button>` : ''}
+        ${ACTIVOS.includes(s.estado) ? `<button class="btn wide" data-x="pausar">↩️ Dejar pendiente</button>` : ''}
+        <button class="btn ok wide" data-x="fin">${IC.check}Marcar como terminado</button>
+        <button class="btn danger wide" data-x="cancel">Cancelar servicio</button>` : `<button class="btn wide" data-x="share">${IC.share}Compartir</button>`}
+    </div>`,
+  el => {
+    const on = (x, f) => el.querySelectorAll(`[data-x=${x}]`).forEach(b => { b.onclick = f; });
+    on('edit', () => { cerrarModal(); abrirForm(id); });
+    on('share', () => compartirServicio(s));
+    on('enviar', () => { cerrarModal(); enviarACompanero(s); });
+    on('sync', () => {
+      cerrarModal();
+      if (!canalSync()){ toast('Primero conéctate con tu compañero en Ajustes → Sincronización'); irA('set'); return; }
+      ofrecerSincronizarNuevo(s);
+    });
+    on('nav', () => { cerrarModal(); navegar(s); });
+    on('camino', () => { cerrarModal(); marcarCamino(s, s.estado === 'cargado' ? 'descarga' : null); });
+    on('llegue', () => { cerrarModal(); marcarLlegada(s); });
+    on('fin', () => { cerrarModal(); pedirCierre(s); });
+    on('pausar', () => { cerrarModal(); volverAPendiente(s); });
+    on('cancel', () => {
+      cerrarModal();
+      confirmar({ icono:'🚫', titulo:'¿Cancelar este servicio?', texto:'Saldrá de tu plan y quedará en el historial como cancelado.', servicio:s, si:'Sí, cancelar', no:'Volver', peligro:true },
+        () => { s.estado = 'cancelado'; s.fin = Date.now(); guardar(); render(); toast(`Servicio de ${s.cliente || 'cliente'} cancelado`); },
+        () => abrirDetalle(id));
+    });
+  });
+}
+function textoServicio(s){
+  return [`🚚 *MARAFLETES.CL* · ${TIPOS[s.tipo]}`, `👤 ${s.cliente || '—'}${s.telefono ? ' · ' + s.telefono : ''}`,
+    `📅 ${fechaLarga(s.fecha)} (${s.fecha.split('-').reverse().slice(0, 2).join('/')}) · ${cuandoTxt(s)}`, s.origen ? `📍 Desde: ${s.origen}` : '', s.destino ? `🏁 Hasta: ${s.destino}` : '',
+    s.notas ? `📝 ${s.notas}` : '', s.notaFinal ? `✅ ${s.notaFinal}` : ''].filter(Boolean).join('\n');
+}
+function compartirServicio(s){ compartirTexto(textoServicio(s)); }
+
+// ---------- Enviar / recibir servicios entre compañeros ----------
+// El servicio viaja dentro del enlace (después del #), así no pasa por ningún servidor.
+const LINK_MF = 'https://marafletes.cl/mf#';
+const b64u = str => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const deb64u = c => { c = c.replace(/-/g, '+').replace(/_/g, '/'); while (c.length % 4) c += '='; return decodeURIComponent(escape(atob(c))); };
+function enlaceServicio(s){
+  const o = { v:1, id:s.id, de:CFG.conductor, t:s.tipo, c:s.cliente, f:s.telefono, o:s.origen, d:s.destino, fe:s.fecha, h:s.hora, fr:s.franja, n:s.notas };
+  Object.keys(o).forEach(k => { if (o[k] === '' || o[k] == null) delete o[k]; });
+  return LINK_MF + b64u(JSON.stringify(o));
+}
+function numeroWa(t){ let d = String(t || '').replace(/\D/g, ''); if (d.length === 9 && d[0] === '9') d = '56' + d; return d; }
+function enviarACompanero(s){
+  const txt = `${textoServicio(s)}\n\n📲 Toca el enlace para guardarlo en tu app MF:\n${enlaceServicio(s)}\n\n_Si no se abre la app: mantén presionado este mensaje → Copiar, y abre MF._`;
+  s.enviado = Date.now(); s.enviadoA = CFG.companero || ''; guardar();
+  const num = numeroWa(CFG.companeroTel);
+  if (NAT) NAT.compartirWhatsApp(txt, num);
+  else if (num) window.open(`https://wa.me/${num}?text=${encodeURIComponent(txt)}`, '_blank');
+  else compartirTexto(txt);
+}
+window.mfRecibir = texto => {
+  const m = String(texto || '').match(/marafletes\.cl\/mf#([A-Za-z0-9_-]+)/);
+  if (!m) return false;
+  let o; try{ o = JSON.parse(deb64u(m[1])); }catch(e){ toast('El enlace del servicio está incompleto'); return false; }
+  if (o.k === 'sync'){ ofrecerConexion(o.c, o.de); return true; }
+  if (S.some(x => x.id === o.id || x.recibidoId === o.id || x.syncId === o.id)){ toast('Este servicio ya está en tu plan'); return true; }
+  const s = { tipo:TIPOS[o.t] ? o.t : 'flete', cliente:o.c || '', telefono:o.f || '', origen:o.o || '', destino:o.d || '', fecha:o.fe || hoy(), hora:o.h || '', franja:o.fr || '', notas:o.n || '' };
+  irA('plan');
+  abrirModal('recibido:' + o.id, `<div class="prompt"><div class="big-ico" style="font-size:34px">📩</div>
+      <h3>Servicio recibido</h3><p class="sub">${o.de ? `Te lo envió <b style="color:var(--text)">${esc(o.de)}</b>` : 'Te enviaron un servicio'}</p></div>
+    <div style="background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tipoTag(s)}<b>${esc(fechaLarga(s.fecha))} · ${esc(cuandoTxt(s))}</b></div>
+      <div style="font-weight:700;margin-top:8px">${esc(s.cliente || 'Cliente sin nombre')}${s.telefono ? ' · ' + esc(s.telefono) : ''}</div>
+      ${rutaHtml(s)}${s.notas ? `<div style="margin-top:8px;color:var(--muted);font-size:14px">📦 ${esc(s.notas)}</div>` : ''}</div>
+    <div class="btns"><button class="btn ghost" data-x="no">Descartar</button><button class="btn primary" data-x="si">Guardar en mi plan</button></div>`,
+  el => {
+    el.querySelector('[data-x=no]').onclick = cerrarModal;
+    el.querySelector('[data-x=si]').onclick = () => {
+      const nuevo = Object.assign({ id:uid(), estado:'pendiente', creado:Date.now(), conductor:CFG.conductor, recibidoId:o.id, recibidoDe:o.de || '', dictado:'', avisos:{} }, s);
+      S.push(nuevo); guardar(); cerrarModal(); render(); ubicar(nuevo); confirmarAgregado(nuevo);
+    };
+  }, { urgente:true, fijo:true });
+  return true;
+};
+function pegarServicio(){
+  abrirModal('pegar', `<h3>Recibir servicio</h3><p class="sub">Pega aquí el mensaje que te mandaron por WhatsApp.</p>
+    <textarea class="inp" id="pTxt" placeholder="Mantén presionado → Pegar"></textarea>
+    <div class="btns"><button class="btn ghost" data-x="no">Cancelar</button><button class="btn primary" data-x="si">Agregar</button></div>`,
+  el => {
+    el.querySelector('[data-x=no]').onclick = cerrarModal;
+    el.querySelector('[data-x=si]').onclick = () => { const t = el.querySelector('#pTxt').value; cerrarModal(); if (!window.mfRecibir(t)) toast('No encontré un enlace de servicio MF en ese texto'); };
+  });
+}
+
+// ---------- Sincronización en tiempo real con el compañero ----------
+// Los dos teléfonos comparten un canal privado en ntfy.sh (gratis, sin cuentas), identificado por un código.
+// Cada aviso viaja como JSON: { tipo:'nuevo'|'terminado'|'conectado', de, dev, ... }.
+const NTFY = 'https://ntfy.sh/';
+if (!CFG.dev){ CFG.dev = uid(); guardarCfg(); }
+const canalSync = () => CFG.canal ? 'marafletes-' + CFG.canal : null;
+const nombreComp = () => 'el equipo';
+let salidaSync = cargar('mf_salida_v1', []);   // avisos por enviar (si no hay señal, se reintenta)
+let vistosSync = cargar('mf_vistos_v1', []);   // avisos ya procesados
+const guardarSalida = () => { try{ localStorage.setItem('mf_salida_v1', JSON.stringify(salidaSync)); }catch(e){} };
+const guardarVistos = () => { try{ localStorage.setItem('mf_vistos_v1', JSON.stringify(vistosSync.slice(-300))); }catch(e){} };
+
+function publicarSync(ev){
+  if (!canalSync()) return;
+  salidaSync.push(Object.assign(ev, { dev:CFG.dev, de:CFG.conductor || 'Compañero', t:Date.now() }));
+  guardarSalida(); enviarSalidaSync();
+}
+let enviando = false;
+async function enviarSalidaSync(){
+  if (enviando || !canalSync() || !salidaSync.length || !navigator.onLine) return;
+  enviando = true;
+  try{
+    while (salidaSync.length){
+      const r = await fetch(NTFY + canalSync(), { method:'POST', body:JSON.stringify(salidaSync[0]) });
+      if (!r.ok) break;
+      salidaSync.shift(); guardarSalida();
+    }
+  }catch(e){}
+  enviando = false;
+}
+async function recibirSync(){
+  if (!canalSync()) return;
+  if (NAT){ try{ JSON.parse(NAT.bandejaSync() || '[]').forEach(x => procesarSync(x.id, x.message)); }catch(e){} }
+  if (!navigator.onLine) return;
+  try{
+    const r = await fetch(`${NTFY}${canalSync()}/json?poll=1&since=${encodeURIComponent(CFG.syncDesde || '12h')}`);
+    if (!r.ok) return;
+    for (const l of (await r.text()).split('\n')){
+      if (!l.trim()) continue;
+      let m; try{ m = JSON.parse(l); }catch(e){ continue; }
+      if (m.event !== 'message') continue;
+      CFG.syncDesde = m.id; procesarSync(m.id, m.message);
+    }
+    guardarCfg();
+  }catch(e){}
+  enviarSalidaSync();
+}
+function procesarSync(id, txt){
+  if (vistosSync.includes(id)) return;
+  vistosSync.push(id); guardarVistos();
+  let ev; try{ ev = JSON.parse(txt); }catch(e){ return; }
+  if (!ev || ev.dev === CFG.dev) return;   // mi propio aviso
+  if (ev.tipo === 'conectado'){
+    toast(`🔗 ${ev.de} se conectó al equipo`); hablar(`${ev.de} se conectó al equipo.`);
+  }
+  else if (ev.tipo === 'nuevo') recibirNuevoSync(ev);
+  else if (ev.tipo === 'editado') recibirEditadoSync(ev);
+  else if (ev.tipo === 'terminado') recibirTerminadoSync(ev);
+  else if (ev.tipo === 'lote') recibirLoteSync(ev);
+  else if (ev.tipo === 'choferes' && Array.isArray(ev.lista) && ev.lista.length && !esJefe()){ CFG.choferes = ev.lista; guardarCfg(); if ($('#cfgChoferes')) $('#cfgChoferes').value = ev.lista.join(', '); }
+  // Cuando alguien se conecta, el jefe le reenvía la lista de choferes.
+  if (ev.tipo === 'conectado' && esJefe()) publicarSync({ tipo:'choferes', lista:CFG.choferes });
+}
+
+// Aviso legible para el iPhone del jefe (app "ntfy" suscrita al canal de avisos del equipo).
+function avisoJefe(titulo, texto){
+  if (!canalSync() || !navigator.onLine) return;
+  try{ fetch(`${NTFY}${canalSync()}-avisos?title=${encodeURIComponent(titulo)}&tags=truck`, { method:'POST', body:texto }).catch(() => {}); }catch(e){}
+}
+const resumenCorto = s => `${TIPOS[s.tipo] || 'Servicio'} · ${s.cliente || 'cliente'} · ${fechaLarga(s.fecha)} ${cuandoTxt(s)}${s.chofer ? ' · chofer: ' + s.chofer : ' · cualquier chofer'}`;
+
+// --- Yo creo un servicio ---
+function datosCompartidos(s){
+  const o = {}; ['tipo','cliente','telefono','origen','destino','origenGeo','destinoGeo','fecha','hora','franja','notas','chofer'].forEach(k => { if (s[k]) o[k] = s[k]; });
+  o.id = s.syncId || s.id;
+  return o;
+}
+function compartirConEquipo(s){
+  s.syncId = s.syncId || s.id; s.compartido = Date.now(); guardar(); render();
+  publicarSync({ tipo:'nuevo', s:datosCompartidos(s) });
+  avisoJefe(`📩 Nuevo servicio (${CFG.conductor || 'equipo'})`, resumenCorto(s));
+  toast(s.chofer ? `Enviado a ${s.chofer} 🔄` : 'Enviado a todos los choferes 🔄');
+}
+function ofrecerSincronizarNuevo(s){
+  if (!canalSync()) return;
+  if (esJefe()){ compartirConEquipo(s); return; }   // lo que agenda el jefe se envía siempre
+  const otro = s.chofer && !soyYo(s.chofer);
+  abrirModal('sync-n:' + s.id, `<div class="prompt"><div class="big-ico">🔄</div>
+      <h3>¿Sincronizar con ${otro ? esc(s.chofer) : 'el equipo'}?</h3>
+      <p class="sub">${otro ? `A ${esc(s.chofer)} le llegará una notificación para agregarlo a su plan.` : 'El jefe lo verá en su panel y, si no tiene chofer asignado, les llegará a todos los choferes.'} Si es solo tuyo, elige “Solo yo”.</p>
+      <div class="btns"><button class="btn" data-x="no">Solo yo</button><button class="btn primary" data-x="si">Sí, sincronizar</button></div></div>`,
+  el => {
+    el.querySelector('[data-x=no]').onclick = cerrarModal;
+    el.querySelector('[data-x=si]').onclick = () => { cerrarModal(); compartirConEquipo(s); };
+  }, { urgente:true });
+}
+// --- Edito un servicio compartido ---
+function ofrecerEnviarCambios(s){
+  if (!canalSync()) return;
+  const enviar = () => { publicarSync({ tipo:'editado', s:datosCompartidos(s) }); avisoJefe(`✏️ Servicio actualizado (${CFG.conductor || 'equipo'})`, resumenCorto(s)); toast('Cambios enviados al equipo 🔄'); };
+  if (esJefe()){ enviar(); return; }
+  abrirModal('sync-e:' + s.id, `<div class="prompt"><div class="big-ico">🔄</div>
+      <h3>¿Enviar los cambios al equipo?</h3><p class="sub">Este servicio está compartido. Se actualizará también en los demás teléfonos.</p>
+      <div class="btns"><button class="btn" data-x="no">No</button><button class="btn primary" data-x="si">Sí, enviar</button></div></div>`,
+  el => {
+    el.querySelector('[data-x=no]').onclick = cerrarModal;
+    el.querySelector('[data-x=si]').onclick = () => { cerrarModal(); enviar(); };
+  }, { urgente:true });
+}
+// --- Yo termino un servicio: aviso automático al equipo ---
+function sincronizarTermino(s){
+  if (s.syncId) publicarSync({ tipo:'terminado', id:s.syncId, fin:s.fin, nota:s.notaFinal || '', resumen:`${TIPOS[s.tipo]} · ${s.cliente || 'cliente'}` });
+  avisoJefe(`✅ ${CFG.conductor || 'Un chofer'} finalizó un servicio`, `${TIPOS[s.tipo]} · ${s.cliente || 'cliente'}${s.notaFinal ? ' · ' + s.notaFinal : ''}`);
+}
+
+// --- Reporte al grupo de WhatsApp (Green-API) ---
+function reporteFin(s){
+  const h = t => t ? horaTxt(t) : '—', dos = etapasDe(s).length > 1;
+  return [`✅ *SERVICIO CULMINADO* · MF`, `🚚 ${TIPOS[s.tipo]} · ${s.fecha.split('-').reverse().join('-')}`,
+    `👤 Cliente: ${s.cliente || '—'}${s.telefono ? ' · ' + s.telefono : ''}`, `🧑‍✈️ Chofer: ${s.conductor || CFG.conductor || '—'}`,
+    s.origen ? `📍 Desde: ${s.origen}` : null, s.destino ? `🏁 Hasta: ${s.destino}` : null, s.notas ? `📝 Detalle: ${s.notas}` : null,
+    '', '⏱️ *Horarios*',
+    dos ? `• Llegada a carga: ${h(s.llegada_carga || s.llegada)}` : `• Llegada al sitio: ${h(s.llegada)}`,
+    dos ? `• Inicio carga: ${h(s.inicio_carga || s.inicio)}` : null, dos ? `• Carga lista: ${h(s.cargadoEn)}` : null,
+    dos ? `• Llegada a descarga: ${h(s.llegada_descarga)}` : null,
+    `• Inicio ${dos ? 'descarga' : 'servicio'}: ${h(dos ? s.inicio_descarga : s.inicio)}`,
+    `• Término: ${h(s.fin)}${s.inicio ? ' (' + durTxt((s.fin - s.inicio) / 60000) + ')' : ''}`,
+    '', `📋 *Descripción:* ${s.notaFinal}`].filter(x => x != null).join('\n');
+}
+// Fotos de cada servicio guardadas en el teléfono (IndexedDB), para verlas en el historial.
+let fotosDB;
+function abrirFotosDB(){
+  return fotosDB || (fotosDB = new Promise((ok, no) => { const r = indexedDB.open('mf-fotos', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+}
+async function guardarFotos(id, fotos){ if (fotos.length) try{ (await abrirFotosDB()).transaction('f', 'readwrite').objectStore('f').put(fotos, id); }catch(e){} }
+async function leerFotos(id){
+  try{ const db = await abrirFotosDB(); return await new Promise(ok => { const q = db.transaction('f').objectStore('f').get(id); q.onsuccess = () => ok(q.result || []); q.onerror = () => ok([]); }); }catch(e){ return []; }
+}
+function achicarFoto(f){
+  return new Promise(ok => {
+    const img = new Image(), u = URL.createObjectURL(f);
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); c.toBlob(b => ok(b || f), 'image/jpeg', 0.8);
+    };
+    img.onerror = () => ok(f); img.src = u;
+  });
+}
+function gaBase(media){
+  const b = (CFG.gaUrl || 'https://api.green-api.com').trim().replace(/\/+$/, '');
+  return media ? b.replace('//api.', '//media.').replace('.api.', '.media.') : b;
+}
+async function gaLlamar(metodo, body, media){
+  const op = body == null ? {} : body instanceof FormData ? { method:'POST', body } : { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) };
+  const r = await fetch(`${gaBase(media)}/waInstance${CFG.gaId}/${metodo}/${CFG.gaTok}`, op);
+  if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + (await r.text().catch(() => '')).slice(0, 80));
+  return r.json();
+}
+async function enviarGrupo(s, fotos){
+  const txt = reporteFin(s);
+  if (!CFG.gaId || !CFG.gaTok || !CFG.gaChat) return compartirReporte(txt, fotos);
+  // Con fotos: la 1ª foto lleva el reporte como texto. Si las fotos fallan, se envía igual el texto.
+  let enviadas = 0, errFoto = '';
+  for (let i = 0; i < fotos.length; i++){
+    const fd = new FormData(); fd.append('chatId', CFG.gaChat); fd.append('fileName', `MF_${s.id}_${i + 1}.jpg`);
+    if (!enviadas) fd.append('caption', txt);
+    fd.append('file', fotos[i], `MF_${s.id}_${i + 1}.jpg`);
+    try{ await gaSubir(fd); enviadas++; }catch(e){ errFoto = e.message; }
+  }
+  try{
+    if (!enviadas) await gaLlamar('sendMessage', { chatId:CFG.gaChat, message:txt });
+    s.waEnviado = Date.now(); guardar();
+    if (errFoto) toast(`Reporte enviado ✅ pero ${fotos.length - enviadas} foto(s) fallaron (${errFoto})`);
+    else toast(`Reporte enviado al grupo ✅${enviadas ? ' · ' + enviadas + ' foto(s)' : ''}`);
+  }catch(e){ toast('No se pudo enviar al grupo (' + e.message + '). Elige el grupo a mano.'); compartirReporte(txt, fotos); }
+}
+// Sube una foto: primero al host de medios de Green-API y, si falla, al host de la API.
+async function gaSubir(fd){
+  try{ return await gaLlamar('sendFileByUpload', fd, true); }
+  catch(e){ if (gaBase(true) === gaBase()) throw e; return gaLlamar('sendFileByUpload', fd); }
+}
+function preguntarWhatsApp(s, fotos){
+  const auto = CFG.gaId && CFG.gaTok && CFG.gaChat;
+  abrirModal('wa:' + s.id, `<div class="prompt"><div class="big-ico">💬</div>
+      <h3>¿Notificar por WhatsApp?</h3>
+      <p class="sub">${auto ? `Se enviará solo al grupo <b style="color:var(--text)">${esc(CFG.gaChatNom || '')}</b>` : 'Se abrirá WhatsApp con el reporte listo: elige el grupo y envía'}${fotos.length ? ` · ${fotos.length} foto(s)` : ''}</p>
+      <div class="btns"><button class="btn" data-x="no">No</button><button class="btn ok" data-x="si">Sí, notificar</button></div></div>`,
+  el => {
+    el.querySelector('[data-x=no]').onclick = () => { cerrarModal(); anunciarSiguiente(true); };
+    el.querySelector('[data-x=si]').onclick = () => { cerrarModal(); enviarGrupo(s, fotos); anunciarSiguiente(true); };
+  }, { urgente:true, fijo:true });
+}
+// Abre WhatsApp con texto + fotos listos; el chofer solo elige el grupo (sale desde su propio número).
+async function compartirReporte(txt, fotos){
+  if (NAT && NAT.compartirFotos){
+    const b64 = await Promise.all(fotos.map(f => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(f); })));
+    return NAT.compartirFotos(txt, JSON.stringify(b64));
+  }
+  const files = fotos.map((f, i) => new File([f], `MF_${i + 1}.jpg`, { type:'image/jpeg' }));
+  if (files.length && navigator.canShare && navigator.canShare({ files })){ try{ await navigator.share({ text:txt, files }); return; }catch(e){ if (e.name === 'AbortError') return; } }
+  compartirTexto(txt);
+}
+async function elegirGrupo(){
+  if (!CFG.gaId || !CFG.gaTok) return toast('Primero pon idInstance y apiTokenInstance');
+  let g = [];
+  try{ g = (await gaLlamar('getChats')).filter(c => String(c.id).endsWith('@g.us')); }
+  catch(e){ return toast('No se pudo conectar con Green-API (' + e.message + ')'); }
+  if (!g.length) return toast('No se encontraron grupos en ese WhatsApp');
+  abrirModal('grupo', `<h3>Elegir grupo</h3><div class="list">${g.map(c => `<button class="btn" style="width:100%" data-g="${esc(c.id)}" data-n="${esc(c.name || c.id)}">${esc(c.name || c.id)}</button>`).join('')}</div>
+      <div class="btns"><button class="btn ghost wide" data-x="no">Cancelar</button></div>`,
+  el => {
+    el.querySelector('[data-x=no]').onclick = cerrarModal;
+    el.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { CFG.gaChat = b.dataset.g; CFG.gaChatNom = b.dataset.n; guardarCfg(); cerrarModal(); renderAjustes(); toast('Grupo guardado ✅'); });
+  });
+}
+function tarjetaServicioHtml(s){
+  return `<div style="background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tipoTag(s)}<b>${esc(fechaLarga(s.fecha))} · ${esc(cuandoTxt(s))}</b>${choferTag(s)}</div>
+      <div style="font-weight:700;margin-top:8px">${esc(s.cliente || 'Cliente sin nombre')}${s.telefono ? ' · ' + esc(s.telefono) : ''}</div>
+      ${rutaHtml(s)}${s.notas ? `<div style="margin-top:8px;color:var(--muted);font-size:14px">📦 ${esc(s.notas)}</div>` : ''}</div>`;
+}
+function agregarRecibido(o, de){
+  const s = Object.assign({ tipo:'flete', cliente:'', telefono:'', origen:'', destino:'', fecha:hoy(), hora:'', franja:'', notas:'', chofer:'' }, o);
+  const nuevo = Object.assign({}, s, { id:uid(), syncId:o.id, estado:'pendiente', creado:Date.now(), conductor:CFG.conductor, recibidoDe:de, dictado:'', avisos:{} });
+  S.push(nuevo); guardar(); render(); ubicar(nuevo);
+  return nuevo;
+}
+// --- Alguien del equipo creó un servicio ---
+function recibirNuevoSync(ev){
+  const o = ev.s || {};
+  if (!o.id || S.some(x => x.id === o.id || x.syncId === o.id || x.recibidoId === o.id)) return;
+  // El jefe ve todo: se agrega solo a su panel.
+  if (esJefe()){ agregarRecibido(o, ev.de); toast(`📩 ${ev.de} agregó: ${o.cliente || 'servicio'}`); return; }
+  // Asignado a otro chofer: no me corresponde.
+  if (o.chofer && !soyYo(o.chofer)) return;
+  const s = Object.assign({ tipo:'flete', cliente:'', fecha:hoy(), hora:'', franja:'' }, o);
+  const titulo = o.chofer ? `${ev.de} te asignó un servicio` : `${ev.de} agregó un servicio para cualquier chofer`;
+  avisar(`📩 ${titulo}`, resumenCorto(s), null, { siempreNotif:true });
+  abrirModal('sync-rn:' + o.id, `<div class="prompt"><div class="big-ico">🔄</div>
+      <h3>${esc(titulo)}</h3><p class="sub">¿Lo agregas a tu plan?</p></div>
+    ${tarjetaServicioHtml(s)}
+    <div class="btns"><button class="btn" data-x="no">No, no es para mí</button><button class="btn primary" data-x="si">Sí, agregar</button></div>`,
+  el => {
+    el.querySelector('[data-x=no]').onclick = cerrarModal;
+    el.querySelector('[data-x=si]').onclick = () => { cerrarModal(); confirmarAgregado(agregarRecibido(o, ev.de)); };
+  }, { fijo:true });
+}
+// --- Alguien actualizó un servicio compartido (ej. el jefe cambió la hora o el chofer) ---
+function recibirEditadoSync(ev){
+  const o = ev.s || {}; if (!o.id) return;
+  const x = S.find(s => (s.id === o.id || s.syncId === o.id) && s.estado !== 'finalizado' && s.estado !== 'cancelado');
+  if (!x){ recibirNuevoSync(Object.assign({}, ev, { tipo:'nuevo' })); return; }   // recién me lo asignaron
+  if (!esJefe() && o.chofer && !soyYo(o.chofer) && x.estado === 'pendiente')
+    avisar(`🔄 ${ev.de} reasignó un servicio`, `${x.cliente || 'Servicio'} ahora lo hace ${o.chofer}`, null, { siempreNotif:true });
+  ['tipo','cliente','telefono','origen','destino','origenGeo','destinoGeo','fecha','hora','franja','notas','chofer'].forEach(k => { x[k] = o[k] || (k.endsWith('Geo') ? null : ''); });
+  x.avisos = {}; guardar(); render(); ubicar(x);
+  if (!esJefe()) toast(`✏️ ${ev.de} actualizó: ${x.cliente || 'servicio'}`);
+}
+// --- Alguien terminó un servicio que yo también tengo ---
+// --- Compartir TODO (pendientes + historial) para que el equipo quede en sintonía ---
+const CAMPOS_LOTE = ['estado','fin','inicio','llegada','cargadoEn','notaFinal','conductor','terminadoPor','creado','recibidoDe'];
+function compartirTodo(){
+  if (!canalSync()){ toast('Primero conéctate al equipo'); return; }
+  const todos = S.filter(s => s.estado !== 'cancelado');
+  if (!todos.length){ toast('No tienes servicios para compartir'); return; }
+  const pend = todos.filter(s => s.estado !== 'finalizado').length;
+  confirmar({ icono:'🔄', titulo:`¿Compartir ${todos.length} servicios con el equipo?`,
+    texto:`${pend} pendiente(s) y ${todos.length - pend} del historial. Les aparecerán a todos sin tener que aceptarlos uno por uno; los que ya tengan no se duplican.`,
+    si:'Sí, compartir todo' }, () => {
+    // Se envían en paquetes pequeños (ntfy acepta mensajes de hasta ~4 KB).
+    let paquete = [], tam = 0, paquetes = 0;
+    const enviar = () => { if (paquete.length){ publicarSync({ tipo:'lote', items:paquete }); paquetes++; } paquete = []; tam = 0; };
+    for (const s of todos){
+      s.syncId = s.syncId || s.id;
+      const it = datosCompartidos(s);
+      CAMPOS_LOTE.forEach(k => { if (s[k]) it[k] = s[k]; });
+      if (!it.conductor) it.conductor = CFG.conductor;
+      const largo = JSON.stringify(it).length;
+      if (tam + largo > 3000) enviar();
+      paquete.push(it); tam += largo;
+    }
+    enviar(); guardar(); render();
+    toast(`🔄 ${todos.length} servicios enviados al equipo`);
+  });
+}
+function recibirLoteSync(ev){
+  let nuevos = 0, cerrados = 0;
+  for (const it of (ev.items || [])){
+    if (!it || !it.id) continue;
+    const x = S.find(s => s.id === it.id || s.syncId === it.id || s.recibidoId === it.id);
+    const cerrado = it.estado === 'finalizado' || it.estado === 'cancelado';
+    if (x){
+      // Ya lo tengo: solo se actualiza si el equipo lo terminó y yo aún lo tengo pendiente.
+      if (cerrado && x.estado !== 'finalizado' && x.estado !== 'cancelado'){
+        Object.assign(x, { estado:it.estado, fin:it.fin || Date.now(), notaFinal:it.notaFinal || x.notaFinal, terminadoPor:it.terminadoPor || it.conductor || ev.de });
+        cerrados++;
+      }
+      continue;
+    }
+    const s = Object.assign({ tipo:'flete', cliente:'', telefono:'', origen:'', destino:'', fecha:hoy(), hora:'', franja:'', notas:'', chofer:'' }, it,
+      { id:uid(), syncId:it.id, recibidoDe:it.recibidoDe || ev.de, avisos:{}, dictado:'' });
+    if (!cerrado){ s.estado = 'pendiente'; delete s.cargadoEn; delete s.etapa; }   // el avance en ruta lo lleva cada chofer
+    S.push(s); nuevos++;
+  }
+  if (nuevos || cerrados){
+    guardar(); render();
+    toast(`🔄 ${ev.de} sincronizó ${nuevos} servicio(s)${cerrados ? ` y cerró ${cerrados}` : ''}`);
+  }
+}
+function marcarTerminadoPor(x, ev){
+  x.estado = 'finalizado'; x.fin = ev.fin || Date.now(); if (!x.inicio) x.inicio = x.llegada || x.fin;
+  x.terminadoPor = ev.de; x.notaFinal = `Terminado por ${ev.de}${ev.nota ? ': ' + ev.nota : ''}`;
+  guardar(); cerrarModalesDe(x.id); render();
+}
+function recibirTerminadoSync(ev){
+  const x = S.find(s => (s.id === ev.id || s.syncId === ev.id) && s.estado !== 'finalizado' && s.estado !== 'cancelado');
+  if (!x) return;
+  if (esJefe()){
+    marcarTerminadoPor(x, ev);
+    avisar(`✅ ${ev.de} finalizó un servicio`, `${TIPOS[x.tipo]} · ${x.cliente || 'cliente'}${ev.nota ? ' · ' + ev.nota : ''}`, null, { siempreNotif:true });
+    return;
+  }
+  avisar(`✅ ${ev.de} terminó un servicio`, `${TIPOS[x.tipo]} · ${x.cliente || 'cliente'} · ¿Lo marcas terminado también?`, null, { siempreNotif:true });
+  abrirModal('sync-rt:' + x.id, `<div class="prompt"><div class="big-ico">✅</div>
+      <h3>${esc(ev.de)} terminó un servicio</h3>
+      <p class="sub">${tipoTag(x)} <b style="color:var(--text)">${esc(x.cliente || 'Cliente')}</b></p>
+      ${ev.nota ? `<p class="sub">📝 “${esc(ev.nota)}”</p>` : ''}
+      <p class="sub">¿Lo marcas como terminado también en tu teléfono?</p>
+      <div class="btns"><button class="btn" data-x="no">No, lo mantengo</button><button class="btn ok" data-x="si">Sí, terminado</button></div></div>`,
+  el => {
+    el.querySelector('[data-x=no]').onclick = cerrarModal;
+    el.querySelector('[data-x=si]').onclick = () => { cerrarModal(); marcarTerminadoPor(x, ev); toast('Servicio marcado como terminado ✅'); };
+  }, { fijo:true });
+}
+
+// --- Conectar los teléfonos del equipo ---
+function nuevoCodigo(){
+  const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', a = new Uint32Array(10); crypto.getRandomValues(a);
+  const c = Array.from(a, n => abc[n % abc.length]).join('');
+  return c.slice(0, 5) + '-' + c.slice(5);
+}
+const normCodigo = c => String(c || '').toUpperCase().replace(/^MF-?/, '').replace(/[^A-Z0-9]/g, '').replace(/^(.{5})(.{5})$/, '$1-$2');
+function conectarSync(codigo, aviso){
+  CFG.canal = codigo; CFG.syncDesde = ''; guardarCfg(); configurarSyncNativo();
+  if (aviso) publicarSync({ tipo:'conectado' });
+  renderAjustes(); recibirSync();
+}
+function configurarSyncNativo(){ if (NAT && NAT.configSync) try{ NAT.configSync(canalSync() || '', CFG.dev, CFG.syncFijo !== false, CFG.conductor || '', esJefe() ? 'jefe' : 'chofer'); }catch(e){} }
+function crearCodigoSync(){
+  conectarSync(nuevoCodigo(), false);
+  toast('Código del equipo creado: envíalo a los choferes y al jefe');
+  enviarCodigoSync();
+}
+function enviarCodigoSync(){
+  const link = LINK_MF + b64u(JSON.stringify({ k:'sync', c:CFG.canal, de:CFG.conductor || '' }));
+  const txt = `🔄 *MARAFLETES.CL* · Equipo de servicios\n\n📱 Choferes (Android): toca el enlace para unirte al equipo en MF:\n${link}\n\n👔 Jefe (iPhone / web): abre la página de MF, ve a Ajustes → Sincronización → “Tengo un código” y escribe:\n*MF-${CFG.canal}*`;
+  const num = numeroWa(CFG.companeroTel);
+  if (NAT) NAT.compartirWhatsApp(txt, num);
+  else if (num) window.open(`https://wa.me/${num}?text=${encodeURIComponent(txt)}`, '_blank');
+  else compartirTexto(txt);
+}
+function ingresarCodigoSync(){
+  abrirModal('codigo', `<h3>Conectar con tu compañero</h3><p class="sub">Escribe el código que te envió (ej: MF-AB3CD-7XY9Z).</p>
+    <input class="inp" id="cCod" placeholder="MF-XXXXX-XXXXX" autocapitalize="characters" style="text-transform:uppercase;font-size:20px;letter-spacing:2px;text-align:center">
+    <div class="btns"><button class="btn ghost" data-x="no">Cancelar</button><button class="btn primary" data-x="si">Conectar</button></div>`,
+  el => {
+    el.querySelector('[data-x=no]').onclick = cerrarModal;
+    el.querySelector('[data-x=si]').onclick = () => {
+      const c = normCodigo(el.querySelector('#cCod').value);
+      if (!/^[A-Z0-9]{5}-[A-Z0-9]{5}$/.test(c)){ toast('El código debe tener 10 letras/números'); return; }
+      cerrarModal(); conectarSync(c, true); toast('¡Conectado! 🔄');
+    };
+  });
+}
+function ofrecerConexion(codigo, de){
+  const c = normCodigo(codigo);
+  if (!/^[A-Z0-9]{5}-[A-Z0-9]{5}$/.test(c)) return;
+  if (CFG.canal === c){ toast('Ya están conectados 🔄'); return; }
+  abrirModal('conexion', `<div class="prompt"><div class="big-ico">🔄</div><h3>Sincronizar con ${esc(de || 'tu compañero')}</h3>
+      <p class="sub">Los servicios que se compartan y los que terminen les aparecerán a los dos.</p>
+      <div class="btns"><button class="btn" data-x="no">Ahora no</button><button class="btn primary" data-x="si">Conectar</button></div></div>`,
+  el => {
+    el.querySelector('[data-x=no]').onclick = cerrarModal;
+    el.querySelector('[data-x=si]').onclick = () => { if (de && !CFG.companero) CFG.companero = de; cerrarModal(); conectarSync(c, true); toast('¡Conectado! 🔄'); };
+  }, { urgente:true });
+}
+function desconectarSync(){
+  confirmar({ icono:'🔌', titulo:`¿Desconectar de ${esc(nombreComp())}?`, texto:'Dejarán de llegarse los servicios nuevos y terminados. Los servicios que ya tienes se mantienen.', si:'Sí, desconectar', no:'Volver', peligro:true },
+    () => { CFG.canal = ''; CFG.syncDesde = ''; guardarCfg(); configurarSyncNativo(); renderAjustes(); toast('Sincronización desactivada'); });
+}
+// ---------- Mis lugares (Ajustes) ----------
+function renderLugares(){
+  const box = $('#lugaresList'); if (!box) return;
+  box.innerHTML = LUGARES.length ? LUGARES.map(l => `<div class="svc" style="--pc:var(--orange);cursor:default">
+      <span class="check pin">${IC.pin}</span>
+      <span class="body"><span class="title" style="margin-top:0">${esc(l.nombre)}</span>
+        <span class="meta">${esc(l.dir)}</span>
+        <span class="meta">${(l.claves || []).map(c => `<span class="pill" style="margin:4px 4px 0 0;display:inline-block;text-transform:none">“${esc(c)}”</span>`).join('')}</span>
+        <span class="meta" style="color:${l.geo ? 'var(--ok)' : 'var(--warn)'}">${l.geo ? '✓ Ubicada en el mapa' : 'Sin ubicar aún: edítala y elige la dirección'}</span>
+        <span style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-le="${l.id}" style="min-height:36px;padding:6px 12px;font-size:13px">Editar</button><button class="btn danger" data-lb="${l.id}" style="min-height:36px;padding:6px 12px;font-size:13px">Borrar</button></span>
+      </span></div>`).join('') : '<div class="empty" style="padding:16px">Aún no tienes lugares guardados.</div>';
+  box.querySelectorAll('[data-le]').forEach(b => b.onclick = () => abrirLugar(b.dataset.le));
+  box.querySelectorAll('[data-lb]').forEach(b => b.onclick = () => {
+    const l = LUGARES.find(x => x.id === b.dataset.lb);
+    confirmar({ icono:'🗑️', titulo:`¿Borrar “${esc(l.nombre)}”?`, texto:`${esc(l.dir)}<br>La app dejará de reconocer: ${(l.claves || []).map(c => '“' + esc(c) + '”').join(', ')}.`, si:'Sí, borrar', peligro:true },
+      () => { LUGARES = LUGARES.filter(x => x.id !== l.id); guardarLugares(); renderLugares(); toast('Lugar borrado'); });
+  });
+}
+function abrirLugar(id){
+  const l = id ? LUGARES.find(x => x.id === id) : null;
+  const v = l || { nombre:'', claves:[], dir:'', geo:null };
+  abrirModal('lugar:' + (id || 'nuevo'), `<h3>${l ? 'Editar lugar' : 'Nuevo lugar'}</h3>
+    <p class="sub">Cuando digas o escribas una de las palabras clave, la app usará esta dirección.</p>
+    <div class="field"><label>Nombre</label><input class="inp" id="lNom" value="${esc(v.nombre)}" placeholder="Ej: La base, ESOL Cerrillos"></div>
+    <div class="field"><label>Palabras clave (separadas por coma)</label><input class="inp" id="lCla" value="${esc((v.claves || []).join(', '))}" placeholder="Ej: base, la base"></div>
+    <div class="field ac"><label>Dirección exacta</label><input class="inp" id="lDir" value="${esc(v.dir)}" placeholder="Escribe y elige la dirección" autocomplete="off"><div class="geo-ok" id="lDirB"></div><div class="sugs" id="lDirS"></div></div>
+    <div class="btns"><button class="btn ghost" data-x="no">Cancelar</button><button class="btn primary" data-x="si">Guardar lugar</button></div>`,
+  el => {
+    let sel = v.geo ? { label:v.dir, geo:v.geo } : null;
+    const ac = autocompletar(el.querySelector('#lDir'), el.querySelector('#lDirS'), el.querySelector('#lDirB'), sel, x => { sel = x; });
+    if (!sel && v.dir) ac.resolver();
+    el.querySelector('[data-x=no]').onclick = cerrarModal;
+    el.querySelector('[data-x=si]').onclick = async () => {
+      const nombre = el.querySelector('#lNom').value.trim(), dir = el.querySelector('#lDir').value.trim();
+      let claves = el.querySelector('#lCla').value.split(',').map(c => c.trim()).filter(Boolean);
+      if (!nombre || !dir){ toast('Pon un nombre y la dirección'); return; }
+      if (!claves.length) claves = [nombre];
+      // La dirección no debe guardarse con el nombre delante ("La base · …").
+      const dirLimpia = dir.replace(/^.*? · /, '');
+      let geo = sel && sel.label === dir ? sel.geo : null;
+      const obj = l || { id:uid() };
+      Object.assign(obj, { nombre, claves, dir:dirLimpia, geo });
+      if (!l) LUGARES.push(obj);
+      guardarLugares(); cerrarModal(); renderLugares();
+      if (!geo){ const r = await mejorDireccion(dirLimpia); if (r){ obj.geo = r.geo; guardarLugares(); renderLugares(); } }
+      toast(`⭐ “${claves[0]}” → ${dirLimpia}`);
+    };
+  }, { fijo:true });
+}
+
+function renderSync(){
+  const box = $('#syncBox'); if (!box) return;
+  if (!CFG.canal){
+    box.innerHTML = `<p>Conecta el equipo (jefe y choferes) con un mismo código: los servicios que se agenden, asignen o terminen les llegan a todos los que corresponda.</p>
+      <div class="btns" style="margin-top:0"><button class="btn primary" id="sCrear">Crear código</button><button class="btn" id="sUnir">Tengo un código</button></div>`;
+    $('#sCrear').onclick = crearCodigoSync; $('#sUnir').onclick = ingresarCodigoSync;
+  } else {
+    box.innerHTML = `<div style="display:flex;align-items:center;gap:10px"><span class="dot on"></span><b>Conectado al equipo</b></div>
+      <p style="margin:8px 0 12px">Código: <b style="color:var(--text);letter-spacing:1px">MF-${esc(CFG.canal)}</b>${salidaSync.length ? ` · ${salidaSync.length} aviso(s) esperando señal` : ''}</p>
+      ${!NAT ? `<div class="det-note" style="color:var(--text)">📲 <b>Avisos en el iPhone</b> (servicios nuevos y finalizados, aunque la página esté cerrada):<br>
+        1. Instala la app gratuita <b>“ntfy”</b> desde la App Store.<br>
+        2. Toca <b>+</b> y suscríbete al tema:<br><b style="user-select:all;letter-spacing:.5px">${esc(canalSync())}-avisos</b><br>
+        <button class="btn" id="sCopiar" style="min-height:36px;margin-top:8px;padding:6px 12px">Copiar nombre del tema</button></div>` : ''}
+      ${NAT ? `<div class="set-row" style="border-top:0;padding-top:0"><div><b>⚡ Avisos instantáneos</b><div class="tagline" style="letter-spacing:0;text-transform:none">Conexión permanente con tu compañero (deja una notificación fija pequeña)</div></div><button class="switch ${CFG.syncFijo !== false ? 'on' : ''}" id="sFijo" aria-label="Avisos instantáneos"></button></div>` : ''}
+      <button class="btn primary" id="sTodo" style="width:100%;margin-bottom:10px">🔄 Compartir todos mis servicios con el equipo</button>
+      <div class="btns" style="margin-top:0"><button class="btn" id="sEnviar">Enviar código</button><button class="btn danger" id="sSalir">Desconectar</button></div>`;
+    $('#sEnviar').onclick = enviarCodigoSync; $('#sSalir').onclick = desconectarSync; $('#sTodo').onclick = compartirTodo;
+    const cp = $('#sCopiar'); if (cp) cp.onclick = async () => { try{ await navigator.clipboard.writeText(canalSync() + '-avisos'); toast('Copiado ✓'); }catch(e){ toast(canalSync() + '-avisos'); } };
+    const sf = $('#sFijo'); if (sf) sf.onclick = () => { CFG.syncFijo = CFG.syncFijo === false; guardarCfg(); configurarSyncNativo(); renderSync(); toast(CFG.syncFijo ? 'Avisos instantáneos activados ⚡' : 'Avisos cada pocos minutos'); };
+  }
+}
+
+// ---------- Historial ----------
+let hFiltro = 'todos';
+function renderHist(){
+  const q = sinAcentos($('#hSearch').value.toLowerCase().trim());
+  const fin = S.filter(s => s.estado === 'finalizado' || s.estado === 'cancelado').sort((a,b) => (b.fin || 0) - (a.fin || 0));
+  const semana = Date.now() - 7*86400000;
+  const ok = fin.filter(s => s.estado === 'finalizado');
+  $('#hStats').innerHTML = `<div class="stat"><b>${ok.length}</b><span>Total</span></div><div class="stat"><b>${ok.filter(s => s.fin >= semana).length}</b><span>Últimos 7 días</span></div><div class="stat"><b>${ok.filter(s => ymd(new Date(s.fin)) === hoy()).length}</b><span>Hoy</span></div>`;
+  const fs = [['todos','Todos'], ...Object.entries(TIPOS), ['cancelado','Cancelados']];
+  $('#hFilters').innerHTML = fs.map(([k,l]) => `<button class="chip ${hFiltro === k ? 'sel' : ''}" data-f="${k}">${l}${k !== 'todos' && k !== 'cancelado' ? ' · ' + ok.filter(s => s.tipo === k).length : ''}</button>`).join('');
+  $('#hFilters').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { hFiltro = b.dataset.f; renderHist(); });
+  const lista = fin.filter(s => {
+    if (hFiltro === 'cancelado' ? s.estado !== 'cancelado' : hFiltro !== 'todos' && (s.tipo !== hFiltro || s.estado !== 'finalizado')) return false;
+    if (!q) return true;
+    return sinAcentos([s.cliente, s.origen, s.destino, s.telefono, s.notas, s.notaFinal, s.conductor].join(' ').toLowerCase()).includes(q);
+  });
+  $('#hList').innerHTML = lista.length ? lista.map(hCard).join('') : `<div class="empty">${IC.clock}<b>Sin servicios aquí todavía</b>Los servicios que termines aparecerán en este historial.</div>`;
+  $('#hList').querySelectorAll('[data-fotos]').forEach(async box => {
+    for (const b of await leerFotos(box.dataset.fotos)){
+      const u = URL.createObjectURL(b), img = document.createElement('img');
+      img.src = u; img.style.cssText = 'width:72px;height:72px;object-fit:cover;border-radius:8px;cursor:pointer';
+      img.onclick = () => abrirModal('foto', `<img src="${u}" style="width:100%;border-radius:10px"><div class="btns"><button class="btn wide" data-x="no">Cerrar</button></div>`, el => el.querySelector('[data-x=no]').onclick = cerrarModal);
+      box.appendChild(img);
+    }
+  });
+  $('#hList').querySelectorAll('[data-share]').forEach(b => b.onclick = () => compartirServicio(byId(b.dataset.share)));
+  $('#hList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    const s = byId(b.dataset.del); if (!s) return;
+    confirmar({ icono:'🗑️', titulo:'¿Borrar del historial?', texto:'Este registro se eliminará definitivamente de tu historial.', servicio:s, si:'Sí, borrar', no:'Volver', peligro:true },
+      () => { S = S.filter(x => x.id !== s.id); guardar(); renderHist(); toast(`Registro de ${s.cliente || 'cliente'} borrado del historial`); });
+  });
+  $('#hList').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => abrirForm(b.dataset.edit));
+  $('#hList').querySelectorAll('[data-reopen]').forEach(b => b.onclick = () => { const s = byId(b.dataset.reopen); s.estado = 'pendiente'; s.fin = null; s.avisos = {}; guardar(); render(); toast('Servicio devuelto al plan'); });
+}
+function hCard(s){
+  const f = s.fin ? new Date(s.fin) : null;
+  const dur = s.inicio && s.fin ? durTxt((s.fin - s.inicio) / 60000) : '—';
+  const fila = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
+  return `<details class="hcard"><summary>
+      <div class="hd"><div style="display:flex;gap:6px;align-items:center">${tipoTag(s)}${s.estado === 'cancelado' ? '<span class="pill" style="color:#ff8a80">Cancelado</span>' : ''}</div><span class="when">${f ? f.toLocaleDateString('es-CL', { day:'2-digit', month:'short', year:'numeric' }) + ' · ' + horaTxt(s.fin) : ''}</span></div>
+      <div class="title" style="font-weight:700;margin-top:8px">${esc(s.cliente || 'Cliente sin nombre')}</div>${rutaHtml(s)}
+    </summary>
+    <dl class="kv">
+      ${fila('Tipo', TIPOS[s.tipo])}${fila('Cliente', esc(s.cliente))}
+      ${fila('Teléfono', s.telefono ? `<a href="tel:${telLink(s.telefono)}">${esc(s.telefono)}</a>` : '')}
+      ${fila('Desde', esc(s.origen))}${fila('Hasta', esc(s.destino))}
+      ${fila('Agendado', `${esc(s.fecha.split('-').reverse().join('-'))} · ${esc(cuandoTxt(s))}`)}
+      ${fila('Llegada', s.llegada ? horaTxt(s.llegada) : '')}${fila('Inicio', s.inicio ? horaTxt(s.inicio) : '')}
+      ${fila('Término', s.fin ? horaTxt(s.fin) : '')}${fila('Duración', s.estado === 'finalizado' ? dur : '')}
+      ${fila('Conductor', esc(s.conductor))}${fila('Notas', esc(s.notas))}
+      ${fila('Descripción final', esc(s.notaFinal))}${fila('Dictado original', s.dictado ? `<i style="color:var(--muted)">“${esc(s.dictado)}”</i>` : '')}
+    </dl>
+    ${s.fotos ? `<div data-fotos="${s.id}" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div>` : ''}
+    <div class="acts"><button class="btn" data-edit="${s.id}">✏️ Editar</button><button class="btn" data-share="${s.id}">${IC.share}Compartir</button><button class="btn" data-reopen="${s.id}">Reabrir</button><button class="btn danger" data-del="${s.id}">Borrar</button></div>
+  </details>`;
+}
+
+// ---------- Escuchar el plan ----------
+function leerPlan(){
+  const p = planHoy();
+  if (!p.length){ hablar('No tienes servicios pendientes para hoy.'); toast('Sin pendientes hoy'); return; }
+  const ord = ['Primero','Después','Luego','Más tarde','Después'];
+  const partes = p.slice(0, 6).map((s, i) => {
+    const cuando = s.hora ? `a las ${s.hora}` : FRANJAS[s.franja] ? `en la ${FRANJAS[s.franja].label.toLowerCase()}` : 'sin hora';
+    const pr = prioridad(s);
+    return `${ord[i] || 'Luego'}, ${TIPOS[s.tipo].toLowerCase()} ${cuando}${s.cliente ? ' con ' + s.cliente : ''}${s.origen ? ' en ' + s.origen : ''}${pr.k === 'atrasado' ? ', atrasado' : pr.k === 'urgente' ? ', urgente' : ''}.`;
+  });
+  const prev = CFG.voz; CFG.voz = true;
+  hablar(`Tienes ${p.length} ${p.length === 1 ? 'servicio pendiente' : 'servicios pendientes'}. ${partes.join(' ')}`);
+  CFG.voz = prev;
+}
+
+// ---------- Ajustes ----------
+function renderAjustes(){
+  $('#cfgName').value = CFG.conductor || '';
+  $('#cfgChoferes').value = CFG.choferes.join(', ');
+  $('#cfgChoferes').disabled = !esJefe(); // solo el jefe edita la lista de choferes
+  $('#segPerfil').innerHTML = `<button data-rol="chofer" class="${!esJefe() ? 'sel' : ''}">🚚 Chofer</button><button data-rol="jefe" class="${esJefe() ? 'sel' : ''}">👔 Jefe</button>`;
+  // El perfil (nombre y rol) queda fijo una vez elegido.
+  const fijo = !!CFG.conductor;
+  $('#cfgName').disabled = fijo;
+  $('#segPerfil').querySelectorAll('button').forEach(b => b.onclick = () => { if (fijo) return toast('El perfil ya está fijo y no se puede cambiar'); CFG.rol = b.dataset.rol; guardarCfg(); configurarSyncNativo(); renderAjustes(); render(); toast(esJefe() ? 'Modo jefe: agendas y asignas servicios' : 'Modo chofer'); });
+  $('#cfgComp').value = CFG.companero || '';
+  $('#cfgCompTel').value = CFG.companeroTel || '';
+  $('#cfgGaId').value = CFG.gaId || ''; $('#cfgGaTok').value = CFG.gaTok || ''; $('#cfgGaUrl').value = CFG.gaUrl || '';
+  $('#gaGrupo').textContent = CFG.gaChatNom || 'Sin elegir';
+  renderSync(); renderLugares();
+  if (NAT && NAT.version) try{ $('#appVersion').textContent = NAT.version(); }catch(e){}
+  if (NAT && NAT.buscarActualizacion){ const ba = $('#btnActualizar'); ba.classList.remove('hidden'); ba.onclick = () => NAT.buscarActualizacion(); }
+  $('#swVoz').classList.toggle('on', !!CFG.voz);
+  if (NAT){
+    let p = {}; try{ p = JSON.parse(NAT.permisos()); }catch(e){}
+    $('#permNotif').textContent = p.notif ? 'Activadas ✔' : 'Sin activar';
+    $('#btnNotif').classList.toggle('hidden', !!p.notif);
+    $('#permGps').textContent = p.gps ? (ultimaPos ? `Activo ✔ (precisión ±${Math.round(ultimaPos.acc)} m)` : 'Permitido ✔') : 'Sin activar';
+    $('#btnGps').classList.toggle('hidden', !!p.gps);
+    $('#permBateria').textContent = p.bateria ? 'Desactivado ✔ · avisos en tiempo real' : 'Actívalo para que los avisos lleguen al instante';
+    $('#btnBateria').classList.toggle('hidden', !!p.bateria);
+    $('#permFondo').textContent = p.fondo ? 'Permitido “todo el tiempo” ✔' : 'Elige “Permitir todo el tiempo” para avisarte con la app cerrada';
+    $('#btnFondo').classList.toggle('hidden', !!p.fondo);
+  } else {
+    renderPermWeb();
+  }
+  $('#segRadio').innerHTML = [100,200,300,500].map(m => `<button data-r="${m}" class="${CFG.radio === m ? 'sel' : ''}">${m} m</button>`).join('');
+  $('#segRadio').querySelectorAll('button').forEach(b => b.onclick = () => { CFG.radio = +b.dataset.r; guardarCfg(); sincronizarNativo(); renderAjustes(); });
+}
+function renderPermWeb(){
+  const np = 'Notification' in window ? Notification.permission : 'no disponible';
+  $('#permNotif').textContent = np === 'granted' ? 'Activadas ✔' : np === 'denied' ? 'Bloqueadas: actívalas en los ajustes del navegador' : np === 'default' ? 'Sin activar' : 'No disponible aquí';
+  $('#btnNotif').classList.toggle('hidden', np === 'granted' || np === 'no disponible');
+  $('#permGps').textContent = gpsWatch != null ? (ultimaPos ? `Activo ✔ (precisión ±${Math.round(ultimaPos.acc)} m)` : 'Buscando señal…') : 'Sin activar';
+}
+async function pedirNotif(){
+  if (NAT){ NAT.pedirPermisos(); return; }
+  if (!('Notification' in window)) return toast('Este navegador no permite notificaciones');
+  const r = await Notification.requestPermission();
+  if (r === 'granted'){ notificar('MARAFLETES.CL', 'Listo, así te llegarán los recordatorios.', 'mf-prueba'); toast('Notificaciones activadas'); }
+  renderAjustes();
+}
+function exportar(){
+  const json = JSON.stringify({ app:'marafletes', version:1, exportado:new Date().toISOString(), conductor:CFG.conductor, servicios:S }, null, 2);
+  if (NAT){ NAT.guardarArchivo(`marafletes-respaldo-${hoy()}.json`, json); return; }
+  const blob = new Blob([json], { type:'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `marafletes-respaldo-${hoy()}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function importar(file){
+  const fr = new FileReader();
+  fr.onload = () => {
+    try{
+      const j = JSON.parse(fr.result); const lista = Array.isArray(j) ? j : j.servicios;
+      if (!Array.isArray(lista)) throw 0;
+      let nuevos = 0;
+      lista.forEach(x => { if (x && x.id && !byId(x.id)){ S.push(x); nuevos++; } });
+      guardar(); render(); toast(`${nuevos} servicio(s) importados`);
+    }catch(e){ toast('El archivo no es un respaldo válido'); }
+  };
+  fr.readAsText(file);
+}
+
+// ---------- Navegación ----------
+function irA(v){
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('active', x.id === 'v-' + v));
+  document.querySelectorAll('.tab[data-v]').forEach(x => x.classList.toggle('active', x.dataset.v === v));
+  if (v === 'hist') renderHist(); if (v === 'set') renderAjustes(); if (v === 'plan') renderPlan();
+  window.scrollTo(0, 0);
+}
+
+// ---------- Bienvenida ----------
+function bienvenida(){
+  abrirModal('bienvenida', `<div class="prompt"><div class="big-ico" style="background:var(--orange);color:#111">${IC.truck}</div>
+    <h3>Bienvenido a MARAFLETES.CL</h3><p class="sub">¿Quién eres?</p></div>
+    <div class="chips" id="bQuien">${CFG.choferes.map(c => `<button class="chip" data-n="${esc(c)}" data-r="chofer">🚚 ${esc(c)}</button>`).join('')}<button class="chip" data-n="Dani" data-r="jefe">👔 Dani (jefe)</button></div>
+    <div class="field" style="margin-top:12px"><label>O escribe tu nombre</label><input class="inp" id="bNom" placeholder="Tu nombre"></div>
+    <div class="card" style="margin:0 0 4px"><p style="margin:0" id="bTxt">Para funcionar bien necesito <b style="color:var(--text)">notificaciones</b>, <b style="color:var(--text)">GPS</b>, <b style="color:var(--text)">micrófono</b> y <b style="color:var(--text)">funcionar sin ahorro de batería</b>. Te los voy a pedir ahora.</p></div>
+    <div class="btns"><button class="btn primary wide" id="bOk">Empezar</button></div>`,
+  el => {
+    let rol = 'chofer';
+    el.querySelectorAll('#bQuien .chip').forEach(b => b.onclick = () => {
+      el.querySelectorAll('#bQuien .chip').forEach(x => x.classList.toggle('sel', x === b));
+      el.querySelector('#bNom').value = b.dataset.n; rol = b.dataset.r;
+    });
+    el.querySelector('#bOk').onclick = async () => {
+      const nom = el.querySelector('#bNom').value.trim();
+      if (!nom) return toast('Elige o escribe tu nombre');
+      CFG.conductor = nom; CFG.rol = rol; CFG.inicio = 1; guardarCfg(); cerrarModal();
+      configurarSyncNativo();
+      if (rol === 'jefe'){ render(); toast('Modo jefe: agenda servicios y asígnalos a un chofer'); return; }
+      await pedirNotif(); iniciarGps(); render();
+    };
+  }, { fijo:true });
+}
+
+// ---------- Eventos ----------
+document.querySelectorAll('.tab[data-v]').forEach(b => b.onclick = () => irA(b.dataset.v));
+$('#fab').onclick = abrirVoz;
+$('#tabNew').onclick = () => abrirForm(null, null);
+$('#btnListen').onclick = leerPlan;
+$('#hSearch').oninput = renderHist;
+$('#cfgName').onchange = e => { CFG.conductor = e.target.value.trim(); guardarCfg(); configurarSyncNativo(); renderPlan(); toast('Nombre guardado'); };
+$('#cfgChoferes').onchange = e => {
+  const l = e.target.value.split(',').map(x => x.trim()).filter(Boolean);
+  if (!esJefe()) return;
+  if (l.length){ CFG.choferes = l; guardarCfg(); publicarSync({ tipo:'choferes', lista:l }); toast(canalSync() ? 'Choferes guardados y enviados al equipo' : 'Choferes guardados'); }
+};
+$('#btnNotif').onclick = pedirNotif;
+$('#btnGps').onclick = () => { iniciarGps(); setTimeout(renderAjustes, 1500); toast('Activando GPS…'); };
+$('#swVoz').onclick = () => { CFG.voz = !CFG.voz; guardarCfg(); renderAjustes(); if (CFG.voz) hablar('Voz activada'); };
+$('#btnExport').onclick = exportar;
+$('#btnImport').onclick = () => $('#fileImport').click();
+$('#fileImport').onchange = e => { if (e.target.files[0]) importar(e.target.files[0]); e.target.value = ''; };
+$('#btnShareApp').onclick = () => {
+  if (NAT) return compartirTexto('Instala la app MF Pendientes de MARAFLETES.CL: te paso el archivo APK por WhatsApp. Al instalar, pon tu nombre en Ajustes.');
+  compartirTexto('App de pendientes MARAFLETES.CL: ábrela en Chrome y toca “Instalar”.', { title:'MARAFLETES.CL', url:location.origin + location.pathname });
+};
+$('#btnFondo').onclick = () => NAT && NAT.permisoFondo();
+$('#btnBateria').onclick = () => NAT && NAT.bateria && NAT.bateria();
+$('#btnLugar').onclick = () => abrirLugar(null);
+$('#btnEnlaces').onclick = () => NAT && NAT.ajustesEnlaces();
+$('#btnPegar').onclick = pegarServicio;
+$('#cfgComp').onchange = e => { CFG.companero = e.target.value.trim(); guardarCfg(); toast('Compañero guardado'); };
+$('#cfgCompTel').onchange = e => { CFG.companeroTel = e.target.value.trim(); guardarCfg(); toast('WhatsApp guardado'); };
+[['#cfgGaId','gaId'],['#cfgGaTok','gaTok'],['#cfgGaUrl','gaUrl']].forEach(([sel, k]) => $(sel).onchange = e => { CFG[k] = e.target.value.trim(); guardarCfg(); toast('Guardado'); });
+$('#btnGaGrupo').onclick = elegirGrupo;
+
+// Llamadas desde la app Android
+window.mfAccion = a => {
+  if (a === 'voz'){ cerrarModalSiForm(); irA('plan'); abrirVoz(); }
+  else if (a === 'nuevo'){ irA('plan'); abrirForm(null, null); }
+  else { irA('plan'); tick(); recibirSync(); }
+};
+function cerrarModalSiForm(){ if (modalActual && /^(det|sig):/.test(modalActual.key)) cerrarModal(); }
+window.mfSync = () => recibirSync();
+window.mfResume = () => { tick(); recibirSync(); if ($('#v-set').classList.contains('active')) renderAjustes(); };
+window.mfPermisos = () => {
+  iniciarGps(); sincronizarNativo(); renderAjustes();
+  // Una sola vez, después de los permisos: pedir quitar el ahorro de batería (avisos en tiempo real).
+  if (NAT && NAT.bateria && !CFG.pidioBateria){
+    CFG.pidioBateria = 1; guardarCfg();
+    let p = {}; try{ p = JSON.parse(NAT.permisos()); }catch(e){}
+    if (!p.bateria) setTimeout(() => NAT.bateria(), 600);
+  }
+};
+window.mfAtras = () => {
+  const v = document.querySelector('.voice'); if (v){ v.querySelector('#vX').click(); return true; }
+  if (modalActual){ cerrarModal(); return true; }
+  if (!$('#v-plan').classList.contains('active')){ irA('plan'); return true; }
+  return false;
+};
+window.toast = toast;
+document.addEventListener('click', e => {
+  const chk = e.target.closest('[data-check]');
+  if (chk){ e.stopPropagation(); const s = byId(chk.dataset.check); if (s && s.estado !== 'finalizado') pedirCierre(s); return; }
+  const op = e.target.closest('[data-open]');
+  if (op && !e.target.closest('a,button[data-act]')) abrirDetalle(op.dataset.open);
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden){ tick(); recibirSync(); } });
+window.addEventListener('online', () => { enviarSalidaSync(); recibirSync(); });
+window.addEventListener('storage', e => { if (e.key === LS_S){ S = cargar(LS_S, []); render(); } });
+
+// ---------- Arranque ----------
+if ('serviceWorker' in navigator && location.protocol !== 'file:'){
+  navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => {});
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.tipo === 'notif') { irA('plan'); tick(); } });
+}
+render(); sincronizarNativo(); configurarSyncNativo();
+setTimeout(ubicarLugares, 4000);
+setInterval(actualizarTimer, 1000); actualizarTimer();
+setInterval(() => { if (!document.hidden) recibirSync(); }, 15000); setTimeout(recibirSync, 2000);
+setInterval(tick, 20000); setTimeout(tick, 1500);
+if (abiertos().some(s => s.estado !== 'pendiente' || s.fecha === hoy())) iniciarGps();
+(() => {
+  const acc = new URLSearchParams(location.search).get('accion');
+  if (!CFG.inicio) bienvenida();
+  if (acc === 'voz') abrirVoz();
+  else if (acc === 'nuevo') abrirForm(null, null);
+  if (acc) history.replaceState(null, '', location.pathname);
+})();
+// Al abrir la app, si hay algo en curso, recuerda el siguiente paso.
+setTimeout(() => { const f = enFoco(); if (f && f.estado === 'pendiente' && CFG.inicio && !sessionStorage.getItem('mf_saludo')){ try{ sessionStorage.setItem('mf_saludo', 1); }catch(e){} anunciarSiguiente(false); } }, 2500);
+</script>
+</body>
+</html>

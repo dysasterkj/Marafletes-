@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 50 750 560" role="img" aria-label="MF Marafletes · Logística y Transporte">
+  <!-- Círculo naranja abierto -->
+  <path d="M418 195 A191 191 0 1 0 195 466" fill="none" stroke="#F7941D" stroke-width="40" stroke-linecap="butt"/>
+  <!-- M naranja en cursiva -->
+  <path fill="#F7941D" d="M97 377 L124 210 L176 210 L193 292 L232 210 L276 210 L246 468 L231 468 L251 300 L207 360 L176 360 L163 300 L142 377 Z"/>
+  <!-- F blanca unida al camión -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M290 207 L462 207 L456 250 L338 250 L332 298 L420 298 L414 340 L327 340 L309 506 L263 506 Z"/>
+    <path d="M462 207 L455 326 L632 326 L620 482 L318 482"/>
+    <path d="M632 340 L706 340 L752 402 L746 472 L621 472"/>
+    <path d="M651 356 L700 356 L729 400 L646 400 Z"/>
+    <path d="M472 346 L556 346 L549 361 L465 361 Z M457 381 L546 381 L539 396 L450 396 Z M442 416 L531 416 L524 431 L435 431 Z"/>
+    <path d="M330 494 L748 494"/>
+    <circle cx="506" cy="474" r="30" fill="#0B0B0C"/><circle cx="506" cy="474" r="11"/>
+    <circle cx="684" cy="470" r="30" fill="#0B0B0C"/><circle cx="684" cy="470" r="11"/>
+  </g>
+  <text x="458" y="575" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-style="italic" font-size="46" fill="none" stroke="#FFFFFF" stroke-width="2">Logística y Transporte</text>
+</svg>

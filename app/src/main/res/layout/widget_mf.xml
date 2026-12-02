@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:background="@drawable/widget_bg" android:padding="10.0dip" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:orientation="vertical" android:id="@id/w_info" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_weight="1.0" android:paddingStart="8.0dip" android:paddingEnd="8.0dip">
+        <TextView android:textSize="11.0sp" android:textStyle="bold" android:textColor="#ffff8a2b" android:id="@id/w_extra" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MARAFLETES.CL" android:maxLines="1" android:letterSpacing="0.12" />
+        <TextView android:textSize="16.0sp" android:textStyle="bold" android:textColor="#fff4f4f5" android:ellipsize="end" android:id="@id/w_titulo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sin pendientes" android:maxLines="1" />
+        <TextView android:textSize="13.0sp" android:textColor="#ff9c9ca5" android:ellipsize="end" android:id="@id/w_linea" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Toca el micrófono para dictar un servicio" android:maxLines="2" />
+    </LinearLayout>
+    <ImageView android:id="@id/w_mic" android:background="@drawable/mic_bg" android:padding="14.0dip" android:layout_width="56.0dip" android:layout_height="56.0dip" android:src="@drawable/ic_mic" android:contentDescription="Dictar servicio" />
+</LinearLayout>

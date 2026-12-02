@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 70 735 460">
+  <!-- Versión para ícono: mismas piezas del logo (círculo, M, F y camión) en formas sólidas para que se lean en tamaño pequeño -->
+  <path d="M418 195 A191 191 0 1 0 195 466" fill="none" stroke="#F7941D" stroke-width="50"/>
+  <path fill="#F7941D" d="M90 380 L120 205 L180 205 L194 288 L232 205 L282 205 L250 470 L230 470 L248 312 L210 360 L172 360 L162 305 L140 380 Z"/>
+  <g fill="#FFFFFF" stroke="#FFFFFF" stroke-linejoin="round">
+    <path stroke-width="6" d="M292 205 L468 205 L461 254 L343 254 L338 296 L425 296 L418 344 L332 344 L314 508 L262 508 Z"/>
+    <path fill="none" stroke-width="16" d="M468 210 L460 330 L630 330 L618 480 L320 480"/>
+    <path stroke-width="4" d="M470 352 L560 352 L552 372 L462 372 Z M454 392 L548 392 L540 412 L446 412 Z"/>
+    <path stroke-width="6" d="M632 338 L708 338 L758 404 L752 478 L622 478 Z"/>
+    <path stroke-width="12" fill="none" d="M320 494 L756 494"/>
+    <circle cx="508" cy="482" r="36" stroke="#0B0B0C" stroke-width="10"/>
+    <circle cx="688" cy="478" r="36" stroke="#0B0B0C" stroke-width="10"/>
+  </g>
+  <path fill="#0B0B0C" d="M652 356 L700 356 L732 400 L648 400 Z"/>
+  <circle cx="508" cy="482" r="13" fill="#0B0B0C"/>
+  <circle cx="688" cy="478" r="13" fill="#0B0B0C"/>
+</svg>

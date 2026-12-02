@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MF</string>
+    <string name="sc_nuevo_corto">Nuevo manual</string>
+    <string name="sc_plan_corto">Plan de hoy</string>
+    <string name="sc_voz_corto">Dictar servicio</string>
+    <string name="sc_voz_largo">Nuevo servicio por voz</string>
+    <string name="widget_name">MF · Dictar servicio</string>
+</resources>

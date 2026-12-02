@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:icon="@mipmap/ic_launcher" android:enabled="true" android:shortcutId="voz" android:shortcutShortLabel="@string/sc_voz_corto" android:shortcutLongLabel="@string/sc_voz_largo">
+        <intent android:targetPackage="cl.marafletes.pendientes" android:action="android.intent.action.VIEW" android:data="mf://accion/voz" android:targetClass="cl.marafletes.pendientes.MainActivity">
+            <extra android:name="accion" android:value="voz" />
+        </intent>
+    </shortcut>
+    <shortcut android:icon="@mipmap/ic_launcher" android:enabled="true" android:shortcutId="plan" android:shortcutShortLabel="@string/sc_plan_corto">
+        <intent android:targetPackage="cl.marafletes.pendientes" android:action="android.intent.action.VIEW" android:data="mf://accion/plan" android:targetClass="cl.marafletes.pendientes.MainActivity">
+            <extra android:name="accion" android:value="plan" />
+        </intent>
+    </shortcut>
+    <shortcut android:icon="@mipmap/ic_launcher" android:enabled="true" android:shortcutId="nuevo" android:shortcutShortLabel="@string/sc_nuevo_corto">
+        <intent android:targetPackage="cl.marafletes.pendientes" android:action="android.intent.action.VIEW" android:data="mf://accion/nuevo" android:targetClass="cl.marafletes.pendientes.MainActivity">
+            <extra android:name="accion" android:value="nuevo" />
+        </intent>
+    </shortcut>
+</shortcuts>

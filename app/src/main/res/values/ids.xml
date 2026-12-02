@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="w_extra" />
+    <item type="id" name="w_info" />
+    <item type="id" name="w_linea" />
+    <item type="id" name="w_mic" />
+    <item type="id" name="w_titulo" />
+</resources>

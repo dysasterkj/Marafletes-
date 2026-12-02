@@ -1,0 +1,43 @@
+name: Compilar MF
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Compilar APK
+        run: gradle :app:assembleRelease --no-daemon
+
+      - name: Nombre de versión
+        id: v
+        run: |
+          echo "code=$((18 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
+          echo "name=2.$((6 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
+          cp app/build/outputs/apk/release/app-release.apk "MF-v2.$((6 + GITHUB_RUN_NUMBER)).apk"
+
+      - name: Publicar release (la app lo detecta y se actualiza sola)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: c${{ steps.v.outputs.code }}
+          name: MF v${{ steps.v.outputs.name }}
+          body: ${{ github.event.head_commit.message }}
+          files: MF-v${{ steps.v.outputs.name }}.apk
+          make_latest: true
